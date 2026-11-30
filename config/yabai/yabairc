@@ -1,29 +1,25 @@
-#!/usr/bin/env sh
+#!/bin/sh
 
 # SIP-enabled trial config. Do not load the scripting addition from here.
-# Keep launchd stdout quiet unless debugging; verbose/debug output records very
-# high-frequency events and can make yabai feel laggy.
-yabai -m config debug_output off
-
-yabai -m config layout stack
-yabai -m config split_type auto
-yabai -m config window_placement second_child
-yabai -m config window_insertion_point focused
-yabai -m config split_ratio 0.50
-yabai -m config auto_balance off
-yabai -m config window_zoom_persist on
-
-yabai -m config top_padding 10
-yabai -m config bottom_padding 10
-yabai -m config left_padding 10
-yabai -m config right_padding 10
-yabai -m config window_gap 10
-
-yabai -m config focus_follows_mouse off
-yabai -m config mouse_follows_focus off
-yabai -m config mouse_modifier alt
-yabai -m config mouse_action1 move
-yabai -m config mouse_action2 resize
-
-# Faster app/window focus when not using the scripting addition.
-yabai -m config skip_window_focus_animation on
+# One config call: each yabai client round-trip costs a few ms at startup.
+# Keep debug_output off; it logs very high-frequency events and makes yabai lag.
+yabai -m config \
+  debug_output off \
+  layout stack \
+  split_type auto \
+  window_placement second_child \
+  window_insertion_point focused \
+  split_ratio 0.50 \
+  auto_balance off \
+  window_zoom_persist on \
+  top_padding 10 \
+  bottom_padding 10 \
+  left_padding 10 \
+  right_padding 10 \
+  window_gap 10 \
+  focus_follows_mouse off \
+  mouse_follows_focus off \
+  mouse_modifier alt \
+  mouse_action1 move \
+  mouse_action2 resize \
+  skip_window_focus_animation on

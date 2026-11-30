@@ -1,10 +1,12 @@
 # AeroSpace-like yabai bindings.
 # App bindings focus/open the requested app only; no same-app window cycling.
-# Keep high-frequency yabai hotkeys direct and quiet. skhd already runs each
-# command through a shell; extra wrapper scripts and query+jq paths add latency.
-# App keys accept that cost (about 10 ms) to stay on the current Space.
+# Keep high-frequency yabai hotkeys direct and quiet. skhd runs each command
+# through $SHELL (dash, which execs a lone command instead of forking for it);
+# extra wrapper scripts add latency. App keys accept one script (~15 ms) to
+# stay on the current Space.
 # In stack layout, use alt-tab/shift-alt-tab to move within the stack.
-# Alt-h/j/k/l is reserved for terminal applications such as Frame.
+# Alt-h/j/k/l is reserved for terminal applications such as Frame; Rex owns
+# alt-; itself.
 
 # Layout. Stack gives one full-screen managed window at a time; BSP gives splits.
 alt - 0x2C : yabai -m space --layout bsp >/dev/null 2>&1
@@ -52,7 +54,6 @@ alt + shift - space : yabai -m window --toggle float >/dev/null 2>&1
 
 # App-first jumps. Focus the app's frontmost window on the current Space; with
 # no window here, front the app wherever it is, or launch it.
-alt - 0x29      : ~/.config/skhd/focus-app com.superlogical.rex
 alt - f         : ~/.config/skhd/focus-app net.imput.helium
 alt - s         : ~/.config/skhd/focus-app com.tinyspeck.slackmacgap
 alt - p         : ~/.config/skhd/focus-app com.spotify.client

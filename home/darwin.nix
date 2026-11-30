@@ -21,8 +21,9 @@ let
       ProgramArguments = [ (lib.getExe pkgs.${name}) ] ++ args;
       EnvironmentVariables = {
         PATH = "${config.home.profileDirectory}/bin:/usr/bin:/bin:/usr/sbin:/sbin";
-        # skhd runs bindings through "$SHELL -c"; keep hotkeys off user shell startup.
-        SHELL = "/bin/bash";
+        # skhd runs bindings through "$SHELL -c". dash skips user shell startup,
+        # starts faster than bash 3.2, and execs a lone command instead of forking.
+        SHELL = "/bin/dash";
       };
       KeepAlive = true;
       ProcessType = "Interactive";
@@ -86,10 +87,12 @@ in
     "skhd/mark" = immutable ../config/skhd/mark;
     "skhd/skhdrc" = (immutable ../config/skhd/skhdrc) // {
       # skhd's watcher can miss Home Manager replacing a Nix-store symlink.
-      # Reload after linking the new config; leave stopped daemons stopped.
+      # Restart it after linking the new config; leave stopped daemons stopped.
+      # Not `skhd --reload`: it signals the pid in /tmp/skhd_$USER.pid, which
+      # macOS's periodic /tmp cleanup deletes, failing the whole activation.
       onChange = ''
         if /usr/bin/pgrep -u "$(/usr/bin/id -u)" -x skhd >/dev/null; then
-          ${lib.getExe pkgs.skhd} --reload
+          /bin/launchctl kickstart -k "gui/$(/usr/bin/id -u)/com.dp.skhd" || true
         fi
       '';
     };
