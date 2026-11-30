@@ -92,8 +92,8 @@
   programs = {
     atop.enable = true;
 
-    # Prebuilt Linux binaries find these through nix-ld; T3 Code's downloaded
-    # headless Chrome (its preview browser) needs this set.
+    # Prebuilt Linux binaries find these through nix-ld; a downloaded headless
+    # Chrome needs this set.
     nix-ld = {
       enable = true;
       libraries = with pkgs; [
@@ -182,32 +182,6 @@
       ManagedOOMMemoryPressure = "kill";
       Restart = "on-failure";
       RestartSec = "5s";
-    };
-
-    # z is mainly an agent machine, so agents get the largest ceiling. Together
-    # with builds and the UI that exceeds RAM, on the bet they rarely peak at once.
-    # The OS and SSH/Tailscale need well under 2 GiB.
-    user = {
-      slices."app-t3code".sliceConfig = {
-        # T3 adjusts its child slices at runtime. Limit their parent so those
-        # adjustments cannot consume the host's remaining memory budget.
-        MemoryHigh = "24G";
-        MemoryMax = "26G";
-        TasksMax = 2048;
-        ManagedOOMMemoryPressure = "kill";
-      };
-
-      units."t3code.service" = {
-        # Keep the app's executable and environment; add only resource policy.
-        overrideStrategy = "asDropin";
-        text = ''
-          [Service]
-          MemoryHigh=3G
-          MemoryMax=4G
-          TasksMax=2048
-          OOMPolicy=kill
-        '';
-      };
     };
 
     # Personal file storage.

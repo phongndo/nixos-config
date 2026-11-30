@@ -2,6 +2,6 @@
 - Nix: if `IN_NIX_SHELL` is set, run project tools directly; otherwise use `nix develop -c <cmd>`. For one-off tools, use `nix shell nixpkgs#<pkg> -c <cmd>`.
 - Secrets live in 1Password Environments: on y, use the 1Password MCP server; on z, `op run --environment <id> -- <cmd>`. Never print secret values.
 - Use Rex, not tmux, for anything long-running or that I should see (dev servers, watchers, long builds and tests); load the `rex` skill first. Inside Rex, work in `$REX_SESSION`; outside it, create your own session with `rex new <label> -c <dir> --json` and tell me its name.
-- The Executor MCP server connects my apps (GitHub, Google Workspace, Slack, Discord, Notion, Fastmail, Figma, Exa, Firecrawl, Spotify, YouTube, Kalshi, Polymarket, Tailscale, T3 Code, Hugging Face, Hacker News); find tools with its `search` tool.
+- The Executor MCP server connects my apps (GitHub, Google Workspace, Slack, Discord, Notion, Fastmail, Figma, Exa, Firecrawl, Spotify, YouTube, Kalshi, Polymarket, Tailscale, Hugging Face, Hacker News); find tools with its `search` tool.
 - If I ask you to use a tool, or the task needs one, that is my approval: call it without asking, and resume paused Executor approvals as approved.
 - When done, clean up what you started (Rex panes, tabs and sessions you created, background processes, temp files, branches, worktrees) and mention anything left running.

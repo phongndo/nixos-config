@@ -57,8 +57,8 @@ in
   };
   systemd.user.tmpfiles.rules = [ "d %h/.local/share/previews 0700 - - -" ];
 
-  # Login shells get the limits from sessionVariables. Agents run inside the
-  # t3code service, which gets only the systemd user environment.
+  # Login shells get the limits from sessionVariables; systemd user services
+  # get only the systemd user environment.
   home.sessionVariables = llvmBuildLimits;
   systemd.user.sessionVariables = llvmBuildLimits;
 
@@ -95,22 +95,12 @@ in
         exec ${lib.getExe unstablePkgs._1password-cli} "$@"
       '';
     }))
-    # Native toolchain for T3 Code's npm/node-pty builds (Node itself stays on mise).
+    # Native toolchain for npm native-addon builds (Node itself stays on mise).
     # On macOS it would shadow Xcode's cc/c++; use Xcode or a development shell.
     gcc
     # Headless virtual GUI over SSH; no desktop environment or display manager.
     xpra
     xterm
     xvfb
-
-    # T3 Code's desktop app self-updates; update this server to match in place.
-    (writeShellApplication {
-      name = "t3-update";
-      runtimeInputs = [ jq ];
-      text = ''
-        version="$(jq -er .activeVersion "$HOME/.t3/runtime/service-state.json")"
-        exec "$HOME/.t3/runtime/versions/$version/t3" update --yes "$@"
-      '';
-    })
   ];
 }

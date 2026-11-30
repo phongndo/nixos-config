@@ -46,7 +46,6 @@
       "claude"
       "deepseek-harness"
       "opencode-desktop"
-      "t3-code"
 
       # Development
       "docker-desktop"

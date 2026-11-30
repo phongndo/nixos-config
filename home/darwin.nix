@@ -69,8 +69,6 @@ in
       pinentry_mac
       skhd
       yabai
-      # T3 Code's desktop app self-updates; z's server must match its version.
-      (writeShellScriptBin "t3-update" ''exec ssh z t3-update "$@"'')
     ];
 
     # ~/code/llvm-dev's justfile reads these. y's 16 cores, not its 64 GiB,
