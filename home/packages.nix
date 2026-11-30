@@ -22,6 +22,7 @@
       nixfmt
       pkg-config
       python3
+      rex-mcp # From the rex-mcp flake's overlay; agents' MCP entries live in chezmoi.
       ripgrep
       tmux
       tree-sitter # Builds Neovim's syntax parsers.

@@ -17,6 +17,11 @@
       inputs.nixpkgs.follows = "nixpkgs-personal";
     };
 
+    rex-mcp = {
+      url = "github:phongndo/rex-mcp";
+      inputs.nixpkgs.follows = "nixpkgs-personal";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs-personal";
@@ -77,6 +82,7 @@
               # Pin Home Manager's packages independently of the host packages.
               _module.args.pkgsPath = nixpkgs-personal.outPath;
               nixpkgs.config.allowUnfree = true;
+              nixpkgs.overlays = [ inputs.rex-mcp.overlays.default ];
             };
           };
         };
