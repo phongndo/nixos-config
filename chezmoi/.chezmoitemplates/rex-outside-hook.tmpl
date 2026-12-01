@@ -4,7 +4,7 @@
       older copy of this hook, found by its text, and appends after Rex's hook
       so Codex keeps trusting that one by position. */ -}}
 {{- $marker := "Not in a Rex terminal" -}}
-{{- $command := printf "/bin/sh -c 'test -n \"$REX_SESSION\" || ! command -v rex >/dev/null 2>&1 || echo \"%s (REX_SESSION is unset). Before using Rex, load the rex skill, then create a session for this task with: rex new <task-label> -c <dir> --json. Use its .session_id as your Rex session and leave existing Rex sessions alone.\"'" $marker -}}
+{{- $command := printf "/bin/sh -c 'test -n \"$REX_BLOCK$REX_SESSION\" || ! command -v rex >/dev/null 2>&1 || echo \"%s (REX_BLOCK and REX_SESSION are unset). Before using Rex, load the rex skill, then create a session for this task with: rex new <task-label> -c <dir> --json. Use its .session_id as your Rex session and leave existing Rex sessions alone.\"'" $marker -}}
 {{- $config := . -}}
 {{- $hooks := get $config "hooks" | default dict -}}
 {{- $start := list -}}
