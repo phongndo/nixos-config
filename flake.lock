@@ -258,11 +258,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796196773,
-        "narHash": "sha256-7Yo5vnnq/kFePlPQW7AJay26dVpRf4SB73P8mMq+Sp8=",
+        "lastModified": 1796200071,
+        "narHash": "sha256-oE5frJ+q6rM/CnsnuX+JjMJ8jf7xITtocKObdmkVlOI=",
         "owner": "phongndo",
         "repo": "rex-mcp",
-        "rev": "672b09ba09dffdcbf22cec2d91cda9f7c274505e",
+        "rev": "c600e15dd4509092bfec4294d0762f4a21064bcc",
         "type": "github"
       },
       "original": {

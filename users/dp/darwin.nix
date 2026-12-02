@@ -27,9 +27,11 @@
   users.users.dp = {
     home = "/Users/dp";
     # Dedicated z -> y login key. The unencrypted private key stays on z;
-    # permit interactive SSH only from z's tailnet address, without forwarding.
+    # permit SSH only from z's tailnet address. Port forwarding stays on y's
+    # loopback: -L reaches only 127.0.0.1 on y and -R listens only there.
+    # Agent and X11 forwarding stay off.
     openssh.authorizedKeys.keys = [
-      ''from="${hosts.z.address}",restrict,pty ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII6CJnvHJlPZH22qpJR3Mhu2yoIAGpm4Y1RwUBqtiW4Z z to y over Tailscale''
+      ''from="${hosts.z.address}",restrict,pty,port-forwarding,permitopen="127.0.0.1:*",permitopen="localhost:*",permitlisten="localhost:*" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII6CJnvHJlPZH22qpJR3Mhu2yoIAGpm4Y1RwUBqtiW4Z z to y over Tailscale''
     ];
   };
 
