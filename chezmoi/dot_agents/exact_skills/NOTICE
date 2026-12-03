@@ -12,7 +12,8 @@ teach            59db609  https://github.com/mattpocock/skills/commits/main/skil
 wizard           59db609  https://github.com/mattpocock/skills/commits/main/skills/engineering/wizard
 socratic-tutor   7c6715c  https://github.com/janestreet/agent_skills/commits/master/socratic-tutor
 
-previews and hillclimb are this repository's own workflows.
+previews, hillclimb, trim, split-commits, api-polish and handoff are
+this repository's own workflows.
 
 Local changes to Matt Pocock's skills (https://github.com/mattpocock/skills):
 skills are named without harness-specific command syntax; grilling asks
