@@ -1,10 +1,16 @@
-{ pkgs, unstablePkgs, ... }:
+{
+  lib,
+  pkgs,
+  unstablePkgs,
+  ...
+}:
 
 {
   home.packages =
     (with pkgs; [
       bat
       btop
+      elan
       eza
       fd
       ffmpeg
@@ -43,6 +49,15 @@
     ])
     # The Mac uses Xcode's /usr/bin/clangd outside project shells: nixpkgs'
     # can't find Xcode's libc++ there.
-    ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.clang-tools ]
+    ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.clang-tools ]
     ++ [ unstablePkgs.llama-cpp ];
+
+  # Elan supplies the lean and lake launchers so projects can pin their toolchain.
+  home.file.".elan/toolchains/nixpkgs".source = pkgs.lean4;
+  home.activation.elanDefault = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    if [[ ! -f "$HOME/.elan/settings.toml" ]] ||
+       ${lib.getExe pkgs.elan} dump-state --no-net | ${lib.getExe pkgs.jq} -e '.toolchains.default == null' >/dev/null; then
+      run ${lib.getExe pkgs.elan} default nixpkgs
+    fi
+  '';
 }
