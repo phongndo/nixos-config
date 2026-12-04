@@ -7,9 +7,9 @@
     nixpkgs-personal.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     determinate-nix = {
-      url = "https://flakehub.com/f/DeterminateSystems/nix-src/3.23.1";
+      url = "https://flakehub.com/f/DeterminateSystems/nix-src/3.24.4";
       # Match the dependency revision tested by this Determinate release.
-      inputs.nixpkgs.url = "github:NixOS/nixpkgs/c5c4a43b0e8056328ec4529f735cabdb8f1942bb";
+      inputs.nixpkgs.url = "github:NixOS/nixpkgs/f68407657ad294471eb4b2e65d193df26edf729f";
     };
 
     rex = {
