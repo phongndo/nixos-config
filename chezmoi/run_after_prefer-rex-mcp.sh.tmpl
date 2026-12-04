@@ -6,8 +6,9 @@
 set -euo pipefail
 profile="/etc/profiles/per-user/$(id -un)/bin"
 rex_mcp="$profile/rex-mcp"
-# Setup asks `rex skill remove` to take Rex's own skill copies, so it needs rex.
-export PATH="$profile:$PATH"
+# Setup asks `rex skill remove` to take Rex's own skill copies, so it needs rex:
+# nix installs it on z, and Rex's app puts it in ~/.local/bin on y.
+export PATH="$profile:$HOME/.local/bin:$PATH"
 # The skill chezmoi managed before isn't marked as rex-mcp's, so setup would
 # leave it in place. Remove that copy, recognised by its text, first.
 for dir in "$HOME/.agents/skills/rex" "$HOME/.claude/skills/rex"; do
