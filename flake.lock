@@ -241,10 +241,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1794939798,
-        "narHash": "sha256-Tsr0uwzT2RvMj5wamTy20im8Df8YdBY6BWZlTvqaj+c=",
+        "lastModified": 1796314905,
+        "narHash": "sha256-7YDNiDH3vH76s7b2/gEc3xxwE/7PCCLRVKQFEbDlEYQ=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/preview/0.1.0-preview.21.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/preview/1.0.1-preview.1.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -258,11 +258,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796200071,
-        "narHash": "sha256-oE5frJ+q6rM/CnsnuX+JjMJ8jf7xITtocKObdmkVlOI=",
+        "lastModified": 1796373520,
+        "narHash": "sha256-oVDO+7MRxFF7ugopigV/MKKu9Pi9dDsBSXBAwyjdIPQ=",
         "owner": "phongndo",
         "repo": "rex-mcp",
-        "rev": "c600e15dd4509092bfec4294d0762f4a21064bcc",
+        "rev": "c6edfa166258f1e39a4aa26f76b8710269aa80e1",
         "type": "github"
       },
       "original": {
