@@ -1,0 +1,26 @@
+{{- if includeTemplate "rex-mcp-prefers.tmpl" . -}}
+#!/usr/bin/env bash
+# rex-mcp owns each agent's Rex SessionStart hook and `rex` skill
+# (`rex-mcp setup --prefer-mcp`), so both point agents at the Rex MCP server.
+# The settings templates drop rex-agent-context's hook first, and setup
+# changes nothing when everything is current, so this runs on every apply.
+# Until the installed rex-mcp supports it, this renders empty and
+# rex-agent-context stays (rex-mcp-prefers.tmpl).
+set -euo pipefail
+rex_mcp="/etc/profiles/per-user/$(id -un)/bin/rex-mcp"
+# The skill chezmoi managed before isn't marked as rex-mcp's, so setup would
+# leave it in place. Remove that copy, recognised by its text, first.
+for dir in "$HOME/.agents/skills/rex" "$HOME/.claude/skills/rex"; do
+  skill="$dir/SKILL.md"
+  if [[ ! -L "$dir" && -f "$skill" ]] && ! grep -q 'rex-mcp-skill:' "$skill" &&
+    grep -qF 'Start with `rex_search({})` on the connected Rex MCP server.' "$skill"; then
+    rm "$skill"
+    rmdir "$dir" 2>/dev/null || true
+  fi
+done
+# y names its Rex sessions after their work; z doesn't.
+# Name the profile's link in the hooks, not the store path it resolves to.
+exec "$rex_mcp" setup --yes --prefer-mcp --bin-path "$rex_mcp" \
+  --session-naming={{ if eq .chezmoi.os "darwin" }}true{{ else }}false{{ end }} \
+  --target claude,codex,opencode,pi
+{{ end -}}

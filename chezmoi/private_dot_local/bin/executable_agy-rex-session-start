@@ -1,14 +1,9 @@
 #!/bin/sh
-# agy's SessionStart hook expects Rex's message inside an injectSteps response.
+# agy's SessionStart hook expects the Rex context inside an injectSteps response.
+# rex-mcp writes it; a rex-mcp without the `hook` command falls back to
+# rex-agent-context (see rex-mcp-prefers.tmpl).
 set -eu
-if ! command -v rex >/dev/null 2>&1; then
-  printf '%s\n' '{}'
-  exit 0
-fi
-# Rex sets REX_BLOCK in its panes; older Rex versions set REX_SESSION.
-if [ -n "${REX_BLOCK:-}${REX_SESSION:-}" ]; then
-  context=$(rex __internal session-start --agent agy)
-else
-  context='You are outside Rex. Before using Rex, load the rex skill and create a session for this task with rex new <task-label> -c <dir> --json. Use its session_id and leave existing sessions alone.'
-fi
+rex_mcp="/etc/profiles/per-user/$(id -un)/bin/rex-mcp"
+context=$("$rex_mcp" hook session-start --agent agy --feature-session-naming=true 2>/dev/null) ||
+  context=$("$HOME/.local/bin/rex-agent-context" --agent agy)
 jq -n --arg context "$context" '{injectSteps: [{systemMessage: {systemMessage: $context}}]}'

@@ -34,9 +34,8 @@
 {{- end -}}
 {{- $_ := set $permissions "deny" $deny -}}
 {{- $_ := set $merged "permissions" $permissions -}}
-{{- /* Rex's own SessionStart hook (see run_after_sync-rex-agents) is silent
-      outside a Rex terminal; add one that says how to use Rex there. */ -}}
-{{- $merged = includeTemplate "rex-outside-hook.tmpl" $merged | fromJson -}}
+{{- $prefer := includeTemplate "rex-mcp-prefers.tmpl" . -}}
+{{- $merged = includeTemplate "rex-start-hook.tmpl" (dict "config" $merged "agent" "claude" "prefer" $prefer) | fromJson -}}
 {{- if eq ($current | toJson) ($merged | toJson) -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}

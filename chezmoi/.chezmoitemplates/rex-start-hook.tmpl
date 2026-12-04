@@ -1,0 +1,43 @@
+{{- /* Replace Rex's original hook in place, preserving its naming preference.
+      The same hook now handles sessions started outside Rex as well.
+      With .prefer (rex-mcp-prefers.tmpl), rex-mcp owns the hook instead: drop
+      rex-agent-context's handler and leave Rex's and rex-mcp's to
+      `rex-mcp setup --prefer-mcp`, which replaces Rex's in place. */ -}}
+{{- $config := .config -}}
+{{- $prefer := .prefer -}}
+{{- $command := printf `"$HOME/.local/bin/rex-agent-context" --agent %s` .agent -}}
+{{- $vendor := printf "rex __internal session-start --agent %s" .agent -}}
+{{- $found := false -}}
+{{- $hooks := get $config "hooks" | default dict -}}
+{{- $start := list -}}
+{{- range (get $hooks "SessionStart" | default list) -}}
+  {{- $handlers := list -}}
+  {{- range (get . "hooks" | default list) -}}
+    {{- $cmd := get . "command" | toString -}}
+    {{- $keep := true -}}
+    {{- if $prefer -}}
+      {{- $keep = not (hasPrefix $command $cmd) -}}
+    {{- else if eq $cmd (printf "/bin/sh -c '%s 2>/dev/null || true'" $vendor) -}}
+      {{- $_ := set . "command" $command -}}
+      {{- $found = true -}}
+    {{- else if eq $cmd (printf "/bin/sh -c '%s --feature-session-naming=false 2>/dev/null || true'" $vendor) -}}
+      {{- $_ := set . "command" (print $command " --feature-session-naming=false") -}}
+      {{- $found = true -}}
+    {{- else if or (eq $cmd $command) (eq $cmd (print $command " --feature-session-naming=false")) -}}
+      {{- $found = true -}}
+    {{- end -}}
+    {{- if and $keep (not (and (hasPrefix "/bin/sh -c 'test -n" $cmd) (contains "Not in a Rex terminal (REX_BLOCK and REX_SESSION are unset)." $cmd))) -}}
+      {{- $handlers = append $handlers . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if or $handlers (empty (get . "hooks")) -}}
+    {{- $_ := set . "hooks" $handlers -}}
+    {{- $start = append $start . -}}
+  {{- end -}}
+{{- end -}}
+{{- if not (or $found $prefer) -}}
+  {{- $start = append $start (dict "hooks" (list (dict "type" "command" "command" (print $command " --feature-session-naming=false") "timeout" 5))) -}}
+{{- end -}}
+{{- $_ := set $hooks "SessionStart" $start -}}
+{{- $_ := set $config "hooks" $hooks -}}
+{{- $config | toJson -}}

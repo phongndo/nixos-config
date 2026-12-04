@@ -1,7 +1,7 @@
-- Machines: y is a Mac (nix-darwin, Determinate Nix) and z is NixOS, both configured in ~/nix-config. Reach z from y through Rex (`host: "z"` in the MCP, `rex -S z` in the CLI).
+- Machines: y is a Mac (nix-darwin, Determinate Nix) and z is NixOS, both configured in ~/nix-config. Reach z from y through Rex with `host: "z"`.
 - Nix: if `IN_NIX_SHELL` is set, run project tools directly; otherwise use `nix develop -c <cmd>`. For one-off tools, use `nix shell nixpkgs#<pkg> -c <cmd>`.
 - Secrets live in 1Password Environments: on y, use the 1Password MCP server; on z, `op run --environment <id> -- <cmd>`. Never print secret values.
-- Use Rex, not tmux, for anything long-running or that I should see (dev servers, watchers, long builds and tests). Prefer the Rex MCP tools to the CLI when connected; for a one-off command, `rex_terminals_run` returns its exit code and output in one call. Outside a Rex terminal, create your own session and tell me its name.
+- Use Rex for anything long-running or that I should see (dev servers, watchers, long builds and tests). Use rex-mcp by default for Rex operations, starting with `rex_search`. Use the CLI for CLI-specific setup, shell scripts that need it, or when MCP is unavailable. Outside a Rex terminal, create your own session and tell me its name.
 - The Executor MCP server connects my apps (GitHub, Google Workspace, Slack, Discord, Notion, Fastmail, Figma, Exa, Firecrawl, Spotify, YouTube, Kalshi, Polymarket, Tailscale, Hugging Face, Hacker News); find tools with its `search` tool.
 - If I ask you to use a tool, or the task needs one, that is my approval: call it without asking, and resume paused Executor approvals as approved.
 - When done, clean up what you started (Rex panes, tabs and sessions you created, background processes, temp files, branches, worktrees) and mention anything left running.
