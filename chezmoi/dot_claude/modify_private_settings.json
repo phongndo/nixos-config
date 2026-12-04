@@ -34,8 +34,7 @@
 {{- end -}}
 {{- $_ := set $permissions "deny" $deny -}}
 {{- $_ := set $merged "permissions" $permissions -}}
-{{- $prefer := includeTemplate "rex-mcp-prefers.tmpl" . -}}
-{{- $merged = includeTemplate "rex-start-hook.tmpl" (dict "config" $merged "agent" "claude" "prefer" $prefer) | fromJson -}}
+{{- $merged = includeTemplate "rex-start-hook.tmpl" (dict "config" $merged "agent" "claude") | fromJson -}}
 {{- if eq ($current | toJson) ($merged | toJson) -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}

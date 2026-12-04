@@ -1,9 +1,0 @@
-#!/bin/sh
-# agy's SessionStart hook expects the Rex context inside an injectSteps response.
-# rex-mcp writes it; a rex-mcp without the `hook` command falls back to
-# rex-agent-context (see rex-mcp-prefers.tmpl).
-set -eu
-rex_mcp="/etc/profiles/per-user/$(id -un)/bin/rex-mcp"
-context=$("$rex_mcp" hook session-start --agent agy --feature-session-naming=true 2>/dev/null) ||
-  context=$("$HOME/.local/bin/rex-agent-context" --agent agy)
-jq -n --arg context "$context" '{injectSteps: [{systemMessage: {systemMessage: $context}}]}'

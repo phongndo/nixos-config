@@ -1,7 +1,6 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $current := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $prefer := includeTemplate "rex-mcp-prefers.tmpl" . -}}
-{{- $merged := includeTemplate "rex-start-hook.tmpl" (dict "config" (deepCopy $current) "agent" "codex" "prefer" $prefer) | fromJson -}}
+{{- $merged := includeTemplate "rex-start-hook.tmpl" (dict "config" (deepCopy $current) "agent" "codex") | fromJson -}}
 {{- if eq ($current | toJson) ($merged | toJson) -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}

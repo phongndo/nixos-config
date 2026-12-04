@@ -31,11 +31,6 @@ web-telemetry.jsonl
 .claude/.credentials.json
 .claude/settings.local.json
 .claude/skills/**
-{{- if not (includeTemplate "rex-mcp-prefers.tmpl" .) }}
-!.claude/skills
-!.claude/skills/rex
-!.claude/skills/rex/SKILL.md
-{{- end }}
 .claude/backups/**
 .claude/debug/**
 .claude/downloads/**
@@ -66,12 +61,10 @@ web-telemetry.jsonl
 
 # `yin install` writes and updates its own skill in the shared skill folder.
 .agents/skills/yin
-{{- if includeTemplate "rex-mcp-prefers.tmpl" . }}
 
 # `rex-mcp setup --prefer-mcp` writes and updates the Rex skill
 # (run_after_prefer-rex-mcp).
 .agents/skills/rex
-{{- end }}
 
 # Antigravity keeps conversations, credentials, logs and app state under .gemini.
 .gemini/**
