@@ -1,16 +1,13 @@
-{{- /* rex-mcp owns each agent's Rex SessionStart hook (`rex-mcp setup --prefer-mcp`,
-      run_after_prefer-rex-mcp), so drop the handlers that came before it:
-      rex-agent-context's and the old one for sessions started outside Rex. */ -}}
+{{- /* Rex owns each agent's SessionStart hook (`rex skill setup`,
+      run_after_sync-rex-agents). Drop the hook rex-mcp's setup put in its
+      place, since rex-mcp is no longer installed, and leave Rex's alone. */ -}}
 {{- $config := .config -}}
-{{- $command := printf `"$HOME/.local/bin/rex-agent-context" --agent %s` .agent -}}
 {{- $hooks := get $config "hooks" | default dict -}}
 {{- $start := list -}}
 {{- range (get $hooks "SessionStart" | default list) -}}
   {{- $handlers := list -}}
   {{- range (get . "hooks" | default list) -}}
-    {{- $cmd := get . "command" | toString -}}
-    {{- $outside := and (hasPrefix "/bin/sh -c 'test -n" $cmd) (contains "Not in a Rex terminal (REX_BLOCK and REX_SESSION are unset)." $cmd) -}}
-    {{- if not (or (hasPrefix $command $cmd) $outside) -}}
+    {{- if not (contains "rex-mcp hook session-start" (get . "command" | toString)) -}}
       {{- $handlers = append $handlers . -}}
     {{- end -}}
   {{- end -}}

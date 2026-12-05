@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Merge Executor, rex-mcp and the GitHub Dark High Contrast theme into Zed's JSONC
-settings, preserving all other settings."""
-import getpass
+"""Merge Executor and the GitHub Dark High Contrast theme into Zed's JSONC
+settings, drop rex-mcp's entry, and preserve all other settings."""
 import json
 from pathlib import Path
 import sys
@@ -52,12 +51,7 @@ before = json.dumps(settings, sort_keys=True)
 entry = {"command": str(Path.home() / ".local/bin/executor-token"), "args": ["mcp"], "env": {}}
 servers = settings.setdefault("context_servers", {})
 servers["executor"] = entry
-servers["rex"] = {
-    "command": f"/etc/profiles/per-user/{getpass.getuser()}/bin/rex-mcp",
-    "args": ["stdio"],
-    "env": {},
-    "timeout": 600,
-}
+servers.pop("rex", None)
 # The github-theme extension provides it. Zed is a window rather than a
 # terminal, so it keeps the theme's own background (#0a0c10), which is close
 # to Rex's.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code reads skills only from ~/.claude/skills. Link each shared skill
 # from ~/.agents/skills there and drop links to removed skills; real folders,
-# such as the Rex skill rex-mcp writes and claude.ai's synced skills, are left alone.
+# such as Rex's skill and claude.ai's synced skills, are left alone.
 set -euo pipefail
 shopt -s nullglob
 mkdir -p "$HOME/.claude/skills"

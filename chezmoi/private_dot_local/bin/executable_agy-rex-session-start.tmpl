@@ -1,9 +1,13 @@
 #!/bin/sh
-# agy's SessionStart hook expects the Rex context inside an injectSteps response,
-# which rex-mcp writes. y names its Rex sessions after their work; z doesn't.
+# agy's SessionStart hook expects Rex's message inside an injectSteps response.
+# Rex prints nothing outside its terminals. y names its Rex sessions after
+# their work; z doesn't.
 set -eu
-rex_mcp="/etc/profiles/per-user/$(id -un)/bin/rex-mcp"
-context=$("$rex_mcp" hook session-start --agent agy \
+context=$(rex __internal session-start --agent agy \
   --feature-session-naming={{ if eq .chezmoi.os "darwin" }}true{{ else }}false{{ end }} 2>/dev/null) ||
   context=
+if [ -z "$context" ]; then
+  printf '%s\n' '{}'
+  exit 0
+fi
 jq -n --arg context "$context" '{injectSteps: [{systemMessage: {systemMessage: $context}}]}'

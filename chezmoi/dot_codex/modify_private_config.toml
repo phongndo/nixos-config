@@ -11,11 +11,8 @@
       `executor-token` describes. Service actions still use code mode. */ -}}
 {{- $servers := get $merged "mcp_servers" | default dict -}}
 {{- $_ := set $servers "executor" (dict "command" (joinPath .chezmoi.homeDir ".local/bin/executor-token") "args" (list "mcp") "startup_timeout_sec" 30 "required" true "disabled_tools" (list "call")) -}}
-{{- /* rex-mcp comes from the rex-mcp flake. Codex clears the environment, so
-      pass Rex's pane variables through by name, and XDG_RUNTIME_DIR, where
-      Rex's socket lives on Linux. Entry matches
-      `rex-mcp setup --dry-run --target codex`. */ -}}
-{{- $_ := set $servers "rex" (dict "command" (printf "/etc/profiles/per-user/%s/bin/rex-mcp" .chezmoi.username) "args" (list "stdio" "--mode" "tools") "env_vars" (list "REX_BLOCK" "REX_SESSION" "REX_SERVER" "XDG_RUNTIME_DIR") "tool_timeout_sec" 600) -}}
+{{- /* rex-mcp is no longer installed; Rex's own skill and hook teach the rex CLI. */ -}}
+{{- $_ := unset $servers "rex" -}}
 {{- /* The LLVM checkout supplies these through its project config. */ -}}
 {{- $_ := unset $servers "alive2" -}}
 {{- $_ := unset $servers "godbolt" -}}

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Let the installed Rex version own its skill and hook contents. Setup changes
+# nothing when everything is current, so this runs on every apply.
+set -euo pipefail
+{{ if eq .chezmoi.os "darwin" -}}
+rex_cli="$HOME/.local/bin/rex"
+{{ else -}}
+rex_cli="/etc/profiles/per-user/$(id -un)/bin/rex"
+{{ end -}}
+if ! "$rex_cli" version >/dev/null 2>&1; then
+  printf '%s\n' 'Rex is not installed; agent setup will run on the next chezmoi apply.' >&2
+  exit 0
+fi
+# rex-mcp, no longer installed, replaced Rex's skill with its own, which Rex
+# leaves alone as a conflict. Remove those copies, marked as rex-mcp's, first.
+for dir in "$HOME/.agents/skills/rex" "$HOME/.claude/skills/rex"; do
+  skill="$dir/SKILL.md"
+  if [[ ! -L "$dir" && -f "$skill" ]] && grep -q 'rex-mcp-skill:' "$skill"; then
+    rm "$skill"
+    rmdir "$dir" 2>/dev/null || true
+  fi
+done
+# y names its Rex sessions after their work; z doesn't.
+"$rex_cli" skill setup \
+  --session-naming={{ if eq .chezmoi.os "darwin" }}true{{ else }}false{{ end }} \
+  --agent claude --agent codex --agent opencode --agent pi ||
+  printf '%s\n' "rex skill setup failed; run it again, or the next chezmoi apply will." >&2

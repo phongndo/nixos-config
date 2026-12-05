@@ -1,5 +1,5 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- /* Own the Executor, rex-mcp and Radius entries, on macOS the 1Password entry,
+{{- /* Own the Executor and Radius entries, on macOS the 1Password entry,
       whose server runs in 1Password's desktop app. Pi's toggles, per-tool
       restrictions, and other servers stay as Pi wrote them.
       Manual: on each host, sign in with `/login radius` in Pi; over SSH, choose
@@ -11,8 +11,7 @@
       hidden. Unhide them after adding credits. */ -}}
 {{- $radiusPaid := dict "tools_webFetch_run" "hidden" "tools_imageGeneration_run" "hidden" -}}
 {{- $radius := dict "url" "https://radius.pi.dev/mcp" "auth" (dict "provider" "radius") "description" "Free web search (tools_webSearch_run) for current information, plus the Radius admin API: organization, members, budgets, billing, models and artifacts." "toolExposure" $radiusPaid -}}
-{{- $rex := dict "command" (printf "/etc/profiles/per-user/%s/bin/rex-mcp" .chezmoi.username) "args" (list "stdio" "--mode" "tools") "exposure" "codemode" "timeout" 600 -}}
-{{- $servers := dict "executor" $executor "radius" $radius "rex" $rex -}}
+{{- $servers := dict "executor" $executor "radius" $radius -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{-   $_ := set $servers "1password" (dict "command" "1password-mcp") -}}
 {{- end -}}
@@ -20,6 +19,8 @@
 {{- /* The LLVM checkout supplies these through its project config. */ -}}
 {{- $_ := unset $merged.mcpServers "alive2" -}}
 {{- $_ := unset $merged.mcpServers "godbolt" -}}
+{{- /* rex-mcp is no longer installed. */ -}}
+{{- $_ := unset $merged.mcpServers "rex" -}}
 {{- if eq ($current | toJson) ($merged | toJson) -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}

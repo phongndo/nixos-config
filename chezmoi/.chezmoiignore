@@ -62,8 +62,8 @@ web-telemetry.jsonl
 # `yin install` writes and updates its own skill in the shared skill folder.
 .agents/skills/yin
 
-# `rex-mcp setup --prefer-mcp` writes and updates the Rex skill
-# (run_after_prefer-rex-mcp).
+# Rex installs and updates its own skill in the shared skill folder
+# (run_after_sync-rex-agents).
 .agents/skills/rex
 
 # Antigravity keeps conversations, credentials, logs and app state under .gemini.

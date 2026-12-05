@@ -1,12 +1,11 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /* GitHub Copilot's app and CLI read MCP servers from here. Own only the
-      Executor and rex-mcp entries; servers added with `/mcp add` stay as written. */ -}}
+      Executor entry, and drop rex-mcp's; servers added with `/mcp add` stay as written. */ -}}
 {{- $current := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $merged := deepCopy $current -}}
 {{- $servers := get $merged "mcpServers" | default dict -}}
 {{- $_ := set $servers "executor" (dict "type" "local" "command" (joinPath .chezmoi.homeDir ".local/bin/executor-token") "args" (list "mcp") "tools" (list "skills" "search" "describe" "execute" "resume")) -}}
-{{- /* Copilot clears the environment, so pass Rex's pane variables through. */ -}}
-{{- $_ := set $servers "rex" (dict "type" "stdio" "command" (printf "/etc/profiles/per-user/%s/bin/rex-mcp" .chezmoi.username) "args" (list "stdio") "env" (dict "REX_BLOCK" "${REX_BLOCK:-}" "REX_SERVER" "${REX_SERVER:-}" "REX_SESSION" "${REX_SESSION:-}") "timeout" 600000 "tools" (list "*")) -}}
+{{- $_ := unset $servers "rex" -}}
 {{- $_ := set $merged "mcpServers" $servers -}}
 {{- if eq ($current | toJson) ($merged | toJson) -}}
 {{- .chezmoi.stdin -}}

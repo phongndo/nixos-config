@@ -1,4 +1,4 @@
-- Machines: y is a Mac (nix-darwin, Determinate Nix) and z is NixOS, both configured in ~/nix-config. Reach z from y through Rex with `host: "z"`.
+- Machines: y is a Mac (nix-darwin, Determinate Nix) and z is NixOS, both configured in ~/nix-config. Run things on z from y with `rex -S z`.
 - Nix: if `IN_NIX_SHELL` is set, run project tools directly; otherwise use `nix develop -c <cmd>`. For one-off tools, use `nix shell nixpkgs#<pkg> -c <cmd>`.
 - Secrets live in 1Password Environments: on y, use the 1Password MCP server; on z, `op run --environment <id> -- <cmd>`. Never print secret values.
 - Use Rex for anything long-running or that I should see (dev servers, watchers, long builds and tests). Outside a Rex terminal, create your own session and tell me its name.

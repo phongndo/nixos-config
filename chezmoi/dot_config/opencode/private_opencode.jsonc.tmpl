@@ -15,13 +15,6 @@
         "command": ["{{ .chezmoi.homeDir }}/.local/bin/executor-token", "mcp"],
         "timeout": { "catalog": 30000, "execution": 30000 },
         "codemode": true
-      },
-      // Run `opencode --standalone` in Rex panes so rex-mcp sees the pane.
-      "rex": {
-        "type": "local",
-        "command": ["/etc/profiles/per-user/{{ .chezmoi.username }}/bin/rex-mcp", "stdio", "--mode", "tools"],
-        "timeout": { "execution": 600000 },
-        "codemode": true
       }
 {{- if eq .chezmoi.os "darwin" }},
       "1password": {

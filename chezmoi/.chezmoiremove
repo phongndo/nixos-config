@@ -1,2 +1,5 @@
-# rex-mcp's own hook replaced this helper (run_after_prefer-rex-mcp).
+# Retired Rex helpers, and rex-mcp's settings and OAuth state now that it is
+# no longer installed.
 .local/bin/rex-agent-context
+.config/rex-mcp
+.local/state/rex-mcp

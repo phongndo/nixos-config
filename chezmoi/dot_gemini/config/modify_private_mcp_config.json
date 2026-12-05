@@ -1,7 +1,7 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $current := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $executor := joinPath .chezmoi.homeDir ".local/bin/executor-token" -}}
-{{- $servers := dict "executor" (dict "command" $executor "args" (list "mcp")) "rex" (dict "command" (printf "/etc/profiles/per-user/%s/bin/rex-mcp" .chezmoi.username) "args" (list "stdio") "timeoutSeconds" 600) -}}
+{{- $servers := dict "executor" (dict "command" $executor "args" (list "mcp")) -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{- /* Like fx, agy sends server/discover before 1Password's initialize handshake. */ -}}
 {{-   $_ := set $servers "1password" (dict "command" (joinPath .chezmoi.homeDir ".local/bin/fx-1password-mcp")) -}}
@@ -12,6 +12,8 @@
 {{- /* The LLVM checkout supplies these through its project config. */ -}}
 {{- $_ := unset $configured "alive2" -}}
 {{- $_ := unset $configured "godbolt" -}}
+{{- /* rex-mcp is no longer installed. */ -}}
+{{- $_ := unset $configured "rex" -}}
 {{- range $name, $connection := $servers -}}
 {{-   $local := pick (get $configured $name | default dict) "disabled" "enabledTools" "disabledTools" "tools" -}}
 {{-   if eq $name "executor" -}}

@@ -251,26 +251,6 @@
         "url": "https://pkgs.superlogical.com/rex/nix/preview.tar.gz"
       }
     },
-    "rex-mcp": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-personal"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796417830,
-        "narHash": "sha256-7vV0AjifFyduczVU0IBNUxHvzNJ3tbwAFXCeT/gMMoo=",
-        "owner": "phongndo",
-        "repo": "rex-mcp",
-        "rev": "1d65eddee0184dc0e05b5fc5be6b630e055715eb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "phongndo",
-        "repo": "rex-mcp",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "determinate-nix": "determinate-nix",
@@ -279,8 +259,7 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-personal": "nixpkgs-personal",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "rex": "rex",
-        "rex-mcp": "rex-mcp"
+        "rex": "rex"
       }
     }
   },

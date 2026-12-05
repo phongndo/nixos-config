@@ -1,5 +1,6 @@
 #!/bin/sh
-# Manage Executor and rex-mcp, and migrate the LLVM servers to the checkout. Preserve
+# Manage Executor, migrate the LLVM servers to the checkout, and drop rex-mcp's
+# entry, which is no longer installed. Preserve
 # Claude's other state and its original formatting when nothing changes.
 set -eu
 current=$(mktemp)
@@ -12,11 +13,10 @@ if [ ! -x "$jq" ]; then
 fi
 [ -s "$current" ] || printf '{}' >"$current"
 command="$HOME/.local/bin/executor-token"
-rex="/etc/profiles/per-user/$(id -un)/bin/rex-mcp"
 # shellcheck disable=SC2016
-update='.mcpServers |= ((. // {}) + {executor: {type: "stdio", command: $command, args: ["mcp"]}, rex: {type: "stdio", command: $rex, args: ["stdio"], timeout: 600000}} | del(.alive2, .godbolt))'
-if "$jq" -e --arg command "$command" --arg rex "$rex" ". == ($update)" "$current" >/dev/null; then
+update='.mcpServers |= ((. // {}) + {executor: {type: "stdio", command: $command, args: ["mcp"]}} | del(.alive2, .godbolt, .rex))'
+if "$jq" -e --arg command "$command" ". == ($update)" "$current" >/dev/null; then
   cat "$current"
 else
-  "$jq" --arg command "$command" --arg rex "$rex" "$update" "$current"
+  "$jq" --arg command "$command" "$update" "$current"
 fi
