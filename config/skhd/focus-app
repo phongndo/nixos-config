@@ -1,6 +1,7 @@
 #!/bin/bash
 # Focus an app's frontmost window on the current Space. If the app has no
-# window here, front it wherever it is; if it is not running, launch it.
+# window here, front it wherever it is; if it has no window anywhere, reopen
+# it so it shows one; if it is not running, launch it.
 # usage: focus-app <bundle-id> [app-path]
 #   app-path: launch this bundle instead of the default for the bundle id.
 #
@@ -36,6 +37,11 @@ re='pid"? *= *([0-9]+)'
 [[ $info =~ $re ]] || launch
 pid=${BASH_REMATCH[1]}
 
+# LaunchServices can keep listing an app whose process is gone: Discord's
+# updater stub exits but stays in the Dock as "Running in Background".
+# Fronting that ghost leaves no app focused, so launch the app instead.
+kill -0 "$pid" 2>/dev/null || launch
+
 # Match the pretty-printed JSON as is: stripping its whitespace with ${//}
 # costs ~50 ms in macOS's bash 3.2.
 IFS= read -r -d '' windows <&3
@@ -46,6 +52,13 @@ if [[ $windows =~ $re ]] \
   && "$yabai" -m window --focus "${BASH_REMATCH[1]}" >/dev/null 2>&1; then
   exit 0
 fi
+
+# The app runs with no window on any Space (closed, or only minimized):
+# fronting it would take the keyboard and show nothing. `open` sends the
+# reopen event, which makes the app show or restore a window.
+all=$("$yabai" -m query --windows pid,subrole,is-minimized 2>/dev/null)
+re="\"pid\":$pid,$s\"subrole\":\"AXStandardWindow\",$s\"is-minimized\":false"
+[[ $all =~ $re ]] || launch
 
 # No usable window here: let LaunchServices front the app on its own Space.
 # Use a fresh lsappinfo client; a resident one coalesces rapid requestfront
