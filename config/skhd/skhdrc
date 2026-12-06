@@ -5,8 +5,8 @@
 # extra wrapper scripts add latency. App keys accept one script (~15 ms) to
 # stay on the current Space.
 # In stack layout, use alt-tab/shift-alt-tab to move within the stack.
-# Alt-h/j/k/l is reserved for terminal applications such as Frame; Rex owns
-# alt-; itself.
+# Alt-h/j/k/l is reserved for terminal applications such as Frame. Rex binds
+# alt-; to its own visibility toggle in config/rex/init.lua.
 
 # Layout. Stack gives one full-screen managed window at a time; BSP gives splits.
 alt - 0x2C : yabai -m space --layout bsp >/dev/null 2>&1

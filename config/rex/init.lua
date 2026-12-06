@@ -1,6 +1,8 @@
 rex.bind("cmd+n", "session.new")
 rex.bind("shift+cmd+n", "client.window.new")
 rex.bind("cmd+;", "client.palette.toggle")
+-- Show Rex from any app, or hide it when it is in front.
+rex.bind("alt+;", "client.visibility.toggle")
 
 rex.bind("ctrl+h", "pane.focus.left")
 rex.bind("ctrl+j", "pane.focus.down")
