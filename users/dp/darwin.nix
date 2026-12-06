@@ -70,6 +70,7 @@
       "aldente"
       "alfred"
       "betterdisplay"
+      "cleanshot"
       {
         name = "anomalyco/tap/hex";
         trusted = true;
