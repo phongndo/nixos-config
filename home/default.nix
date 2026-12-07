@@ -6,6 +6,7 @@ _:
   imports = [
     ./chezmoi.nix
     ./files.nix
+    ./jujutsu.nix
     ./packages.nix
     ./shell.nix
   ];

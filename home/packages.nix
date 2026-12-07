@@ -22,7 +22,6 @@
       gnupg
       imagemagick
       jq
-      jujutsu
       lazygit
       neovim
       nixfmt
