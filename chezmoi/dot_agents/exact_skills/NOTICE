@@ -11,6 +11,7 @@ research         59db609  https://github.com/mattpocock/skills/commits/main/skil
 teach            59db609  https://github.com/mattpocock/skills/commits/main/skills/productivity/teach
 wizard           59db609  https://github.com/mattpocock/skills/commits/main/skills/engineering/wizard
 socratic-tutor   7c6715c  https://github.com/janestreet/agent_skills/commits/master/socratic-tutor
+show-me          4d69d20  https://github.com/humanlayer/skills/commits/main/plugins/show-me/skills/show-me
 
 previews, hillclimb, trim, split-commits, api-polish and handoff are
 this repository's own workflows.
@@ -27,6 +28,8 @@ conflicts was dropped after upstream removed it in daa01d8.
 socratic-tutor comes from Jane Street (https://github.com/janestreet/agent_skills);
 the only local change is that it runs only when invoked by name.
 
+show-me uses Rex to open HTML on y and the previews skill to share HTML from z.
+
 MIT License
 
 Copyright (c) 2026 Matt Pocock
@@ -40,6 +43,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 MIT License
 
 Copyright (c) 2026 Theo Browne
+Copyright (c) 2026 HumanLayer (show-me)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
