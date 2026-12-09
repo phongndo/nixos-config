@@ -56,5 +56,6 @@ in
 
   xdg.configFile = {
     "karabiner/karabiner.json" = writable "config/karabiner/karabiner.json";
+    "ssg/init.lua" = writable "config/ssg/init.lua";
   };
 }
