@@ -18,15 +18,11 @@
       gh
       git
       git-lfs
-      gnumake
-      gnupg
       imagemagick
       jq
       lazygit
       neovim
       nixfmt
-      pkg-config
-      python3
       ripgrep
       tree-sitter # Builds Neovim's syntax parsers.
       zoxide
