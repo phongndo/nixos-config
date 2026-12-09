@@ -28,9 +28,7 @@
       pkg-config
       python3
       ripgrep
-      tmux
       tree-sitter # Builds Neovim's syntax parsers.
-      zellij
       zoxide
     ])
     # Neovim language servers, used outside project shells. Keep

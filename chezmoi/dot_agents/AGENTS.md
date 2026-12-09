@@ -1,7 +1,7 @@
 - Machines: y is a Mac (nix-darwin, Determinate Nix) and z is NixOS, both configured in ~/nix-config. Run things on z from y with `rex -S z`, not ssh.
 - Nix: if `IN_NIX_SHELL` is set, run project tools directly; otherwise use `nix develop -c <cmd>`. For one-off tools, use `nix shell nixpkgs#<pkg> -c <cmd>`.
 - Secrets: 1Password Environments (1Password MCP on y; `op run --environment <id> -- <cmd>` on z). Never print secret values.
-- Rex is my main surface: use it instead of tmux, and use it a lot for anything I'd want to see.
+- Rex is my main surface. When `REX_BLOCK` is set you're in a Rex pane: run long jobs, servers and anything I'd want to see in Rex panes and tabs.
 - The Executor MCP server connects my apps (GitHub, Google Workspace, Slack, Discord, Notion, Fastmail, Figma, Exa, Firecrawl, Spotify, YouTube, Kalshi, Polymarket, Tailscale, Hugging Face, Hacker News); find tools with its `search` tool.
 - If I ask you to use a tool, or the task needs one, that is my approval: call it without asking, and resume paused Executor approvals as approved.
 - When done, clean up what you started that I no longer need (Rex panes, tabs and sessions you created, background processes, temp files, branches, worktrees) and mention anything left running.
