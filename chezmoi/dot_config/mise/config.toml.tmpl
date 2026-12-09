@@ -5,6 +5,12 @@ minimum_release_age = "0s"
 [settings.npm]
 package_manager = "npm"
 
+# Only install prebuilt Pythons, never compile one: a source build fails on
+# NixOS (no zlib headers). "3.15" then resolves to the newest prebuilt, so a
+# new CPython patch waits until mise's prebuilt index lists it.
+[settings.python]
+compile = false
+
 [tools]
 # Agent tools intentionally track latest independently of the Nix generation.
 codex = "latest"
