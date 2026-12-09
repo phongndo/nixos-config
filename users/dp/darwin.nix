@@ -22,6 +22,17 @@
 
       trackpad.Clicking = true;
     };
+
+    # Turn off ⌥⌘D, macOS's shortcut for Dock hiding: pressed by accident it
+    # toggles auto-hide, and macOS can then keep room for the hidden Dock, so
+    # windows stop short of the bottom. -dict-add keeps the other shortcuts
+    # (system.defaults.CustomUserPreferences would replace them all).
+    activationScripts.postActivation.text = ''
+      sudo --user=dp -- defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 52 \
+        '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>100</integer><integer>2</integer><integer>1572864</integer></array><key>type</key><string>standard</string></dict></dict>'
+      launchctl asuser "$(id -u -- dp)" sudo --user=dp -- \
+        /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+    '';
   };
 
   users.users.dp = {
