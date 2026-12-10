@@ -45,12 +45,11 @@ in
       pinentry_mac
     ];
 
-    # ~/code/llvm-dev's justfile reads these. y's 16 cores, not its 64 GiB,
-    # limit LLVM builds, so compiles, links, and tests can all run wide.
+    # ~/code/llvm-dev reads these. y's 16 cores, not its 64 GiB, limit LLVM
+    # builds, so compiles and links can both run wide.
     sessionVariables = {
       LLVM_JOBS = "16";
       LLVM_LINK_JOBS = "4";
-      LLVM_TEST_JOBS = "16";
     };
   };
 
