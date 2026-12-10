@@ -7,6 +7,7 @@
 
 -- Summon an app: bring it to the front, or launch it.
 local apps = {
+  c = "com.openai.codex",
   f = "net.imput.helium",
   s = "com.tinyspeck.slackmacgap",
   p = "com.spotify.client",
