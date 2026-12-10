@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  unstablePkgs,
   ...
 }:
 
@@ -15,7 +14,7 @@ in
   home = {
     packages = [
       pkgs.chezmoi
-      unstablePkgs.mise
+      pkgs.mise
     ];
 
     # Set this before mise parses configuration, not inside its TOML template.
@@ -34,7 +33,7 @@ in
 
       # Install the tools selected by the freshly applied mise configuration.
       miseInstall = lib.hm.dag.entryAfter [ "chezmoiApply" ] ''
-        $DRY_RUN_CMD ${lib.getExe unstablePkgs.mise} --yes -C "${config.home.homeDirectory}" install
+        $DRY_RUN_CMD ${lib.getExe pkgs.mise} --yes -C "${config.home.homeDirectory}" install
       '';
     };
   };

@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  unstablePkgs,
   ...
 }:
 
@@ -297,7 +296,6 @@ in
     # Both shells source build-time-generated Starship initialization above.
     starship = {
       enable = true;
-      package = unstablePkgs.starship; # Its jj modules need 1.27 or later.
       enableZshIntegration = false;
       enableBashIntegration = false;
     };

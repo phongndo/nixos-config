@@ -4,9 +4,6 @@
   inputs = {
     # Unstable, but advanced only after NixOS's own tests pass.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # Personal tools can advance without moving either host's system packages.
-    nixpkgs-personal.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     determinate-nix = {
       url = "https://flakehub.com/f/DeterminateSystems/nix-src/3.24.5";
       # Match the dependency revision tested by this Determinate release.
@@ -15,12 +12,12 @@
 
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
-      inputs.nixpkgs.follows = "nixpkgs-personal";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     home-manager = {
       url = "github:nix-community/home-manager/master";
-      inputs.nixpkgs.follows = "nixpkgs-personal";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-darwin = {
@@ -33,8 +30,6 @@
     {
       self,
       nixpkgs,
-      nixpkgs-personal,
-      nixpkgs-unstable,
       home-manager,
       nix-darwin,
       ...
@@ -63,20 +58,12 @@
 
           home-manager = {
             useUserPackages = true;
-            extraSpecialArgs = {
-              inherit hosts inputs;
-              unstablePkgs = import nixpkgs-unstable {
-                inherit (pkgs.stdenv.hostPlatform) system;
-                config.allowUnfree = true;
-              };
-            };
+            extraSpecialArgs = { inherit hosts inputs; };
             users.dp = {
               imports = [
                 ./home
                 homeModule
               ];
-              # Pin Home Manager's packages independently of the host packages.
-              _module.args.pkgsPath = nixpkgs-personal.outPath;
               nixpkgs.config.allowUnfree = true;
             };
           };

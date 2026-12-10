@@ -4,7 +4,6 @@
   inputs,
   lib,
   pkgs,
-  unstablePkgs,
   ...
 }:
 
@@ -83,7 +82,7 @@ in
     # Manual: in 1Password, create a service account with read access to those
     # Environments, then on z run `(umask 077; mkdir -p ~/.config/op &&
     # cat >~/.config/op/service-account-token)` and paste the token.
-    unstablePkgs._1password-cli
+    _1password-cli
     (lib.hiPrio (writeShellApplication {
       name = "op";
       text = ''
@@ -92,7 +91,7 @@ in
           OP_SERVICE_ACCOUNT_TOKEN="$(<"$token")"
           export OP_SERVICE_ACCOUNT_TOKEN
         fi
-        exec ${lib.getExe unstablePkgs._1password-cli} "$@"
+        exec ${lib.getExe _1password-cli} "$@"
       '';
     }))
     # Native toolchain for npm native-addon builds (Node itself stays on mise).

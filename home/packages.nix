@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  unstablePkgs,
   ...
 }:
 
@@ -21,6 +20,7 @@
       imagemagick
       jq
       lazygit
+      llama-cpp
       neovim
       nixfmt
       ripgrep
@@ -41,8 +41,7 @@
     ])
     # The Mac uses Xcode's /usr/bin/clangd outside project shells: nixpkgs'
     # can't find Xcode's libc++ there.
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.clang-tools ]
-    ++ [ unstablePkgs.llama-cpp ];
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.clang-tools ];
 
   # Elan supplies the lean and lake launchers so projects can pin their toolchain.
   home.file.".elan/toolchains/nixpkgs".source = pkgs.lean4;
