@@ -1,74 +1,89 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 command_timeout = 1000
-palette = "mfd-mono"
 
 format = """
-${env_var.NIX_FLAKE_INSIDE}\
-${env_var.NIX_FLAKE_OUTSIDE}\
 $hostname\
 $directory\
-$git_branch\
-$git_state\
-$git_status\
+${env_var.NIX_FLAKE_INSIDE}\
+${env_var.NIX_FLAKE_OUTSIDE}\
+$vcs\
+$jobs\
 $cmd_duration\
 $line_break\
 $character"""
 
+# Colors are the terminal's own, and only for state: green, red, or none.
+
+# Always shown: Rex doesn't set SSH_CONNECTION, so ssh_only would hide it.
 [hostname]
-ssh_only = true
-format = "[@$hostname]($style) "
-style = "mfd_bright"
+ssh_only = false
+format = '[\[$hostname\]]($style) '
+style = "bold"
 
 [directory]
-style = "mfd_bright"
-read_only_style = "bold mfd_red"
+truncate_to_repo = false
+truncation_symbol = "…/"
+style = ""
+read_only_style = "bold red"
 
 [character]
-success_symbol = "[❯](bold mfd_green)"
-error_symbol = "[❯](bold mfd_red)"
-vimcmd_symbol = "[❮](bold mfd_green)"
-vimcmd_replace_one_symbol = "[❮](bold mfd_green)"
-vimcmd_replace_symbol = "[❮](bold mfd_green)"
-vimcmd_visual_symbol = "[❮](bold mfd_green)"
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"
+vimcmd_replace_one_symbol = "[❮](bold green)"
+vimcmd_replace_symbol = "[❮](bold green)"
+vimcmd_visual_symbol = "[❮](bold green)"
+
+# Show one of jj or Git. jj comes first because its repositories also contain a
+# Git one, whose HEAD stays detached.
+[vcs]
+order = ["jj", "git"]
+jj_modules = "$jj_bookmark$jj_change$jj_status"
+git_modules = "$git_branch$git_status"
+
+# jj: nearest bookmark, current change, then [×] for a conflict and [!] for a
+# missing description.
+[jj_bookmark]
+format = '[$bookmark(@$remote)$diverged]($style) '
+style = "bold"
+
+[jj_change]
+format = "@$change "
+change_hash_length = 4
+prefix_style = ""
+suffix_style = ""
+change_offset_style = ""
+
+[jj_status]
+format = '([\[$conflicted$description\]]($style) )'
+conflicted = "×"
+description_empty = "!"
+style = "bold red"
 
 [git_branch]
-format = "[on](mfd_bright) [$symbol$branch]($style) "
-symbol = " "
-style = "bold mfd_bright"
+format = "[$branch]($style) "
+style = "bold"
 
 [git_status]
-format = '([\[$all_status$ahead_behind\]]($style) )'
-style = "bold mfd_red"
-conflicted = "="
-untracked = "?"
-modified = "!"
-staged = "+"
-renamed = "»"
-deleted = "✘"
-stashed = '\$'
-ahead = "⇡"
-behind = "⇣"
-diverged = "⇕"
-up_to_date = ""
+format = '([\[$conflicted$staged$modified$renamed$deleted$untracked\]]($style) )'
+conflicted = "×"
+style = "bold red"
 
-[git_state]
-format = '\([$state( $progress_current/$progress_total)]($style)\) '
-style = "mfd_bright"
+[jobs]
+symbol = "&"
+number_threshold = 1
+format = "[$symbol$number]($style) "
+style = ""
 
 [cmd_duration]
 format = "[$duration]($style) "
-style = "mfd_bright"
+style = ""
 
 [env_var.NIX_FLAKE_INSIDE]
 format = "[λ]($style) "
-style = "bold mfd_green"
+style = "bold green"
 
 [env_var.NIX_FLAKE_OUTSIDE]
 format = "[λ]($style) "
-style = "bold mfd_red"
-
-[palettes.mfd-mono]
-mfd_bright = "#F4F4FF"
-mfd_red = "#F36C7A"
-mfd_green = "#7DCE8C"
+style = "bold red"
