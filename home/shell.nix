@@ -132,27 +132,6 @@ in
       completionInit = "";
 
       initContent = lib.mkMerge [
-        (lib.mkOrder 900 ''
-          # Home Manager creates the history parent on every startup. Its parent
-          # already exists, so implement that one check with Zsh builtins.
-          # Home Manager 26.11 checks first itself; delete this shim with it.
-          dirname() {
-            if (( $# == 1 )); then
-              print -r -- "''${1:h}"
-            else
-              command dirname "$@"
-            fi
-          }
-          mkdir() {
-            if (( $# == 2 )) && [[ "$1" == -p && -d "$2" ]]; then
-              return 0
-            fi
-            command mkdir "$@"
-          }
-        '')
-        (lib.mkOrder 920 ''
-          unfunction dirname mkdir
-        '')
         ''
           autoload -Uz edit-command-line
           zle -N edit-command-line

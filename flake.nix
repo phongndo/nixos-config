@@ -2,12 +2,13 @@
   description = "dp's personal Nix configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # Unstable, but advanced only after NixOS's own tests pass.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Personal tools can advance without moving either host's system packages.
-    nixpkgs-personal.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-personal.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     determinate-nix = {
-      url = "https://flakehub.com/f/DeterminateSystems/nix-src/3.24.4";
+      url = "https://flakehub.com/f/DeterminateSystems/nix-src/3.24.5";
       # Match the dependency revision tested by this Determinate release.
       inputs.nixpkgs.url = "github:NixOS/nixpkgs/f68407657ad294471eb4b2e65d193df26edf729f";
     };
@@ -18,12 +19,12 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs-personal";
     };
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
