@@ -167,7 +167,9 @@ in
 
   environment = {
     inherit (laptop.environment) systemPath;
-    # App Store login is interactive. Install these apps after activation.
-    systemPackages = [ pkgs.mas ];
+    systemPackages = [
+      pkgs.mas # App Store sign-in happens after activation.
+      pkgs.sioyek # Nix provides both the native macOS app and the CLI.
+    ];
   };
 }
