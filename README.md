@@ -8,6 +8,10 @@ nix-darwin for the Macs **y** and **a** and NixOS for **z**, with Home Manager f
 - Update everything: `nix flake update`, then commit, push, and run `bin/sync` on each host.
 - Steps Nix can't do (secrets, sign-ins) are commented where they apply: `git grep Manual:`.
 
+## Agent instructions
+
+Edit [the shared prompt](chezmoi/dot_agents/AGENTS.md.tmpl) for Codex, Claude Code, OpenCode, Gemini, Pi and fx. Each machine renders its own short hostname, OS and architecture into `~/.agents/AGENTS.md` when Home Manager runs chezmoi. After a hostname or prompt change, run `chezmoi apply ~/.agents/AGENTS.md` on the affected machine to refresh just that file, then start a new agent session.
+
 ## Remote Mac mini
 
 Start with `ssh dp@a.local` on the LAN. The mini stays awake with its display off. macOS manages Remote Login, Screen Sharing and FileVault. Keep Karabiner and Rex bindings on the controller. Both Macs use the same SSG layout and shortcuts once desktop sync has run.
