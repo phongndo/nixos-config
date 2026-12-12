@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Check managed agent registrations and perform a read-only MCP handshake."""
+
+import json
+import os
+import selectors
+import subprocess
+import sys
+import time
+import tomllib
+from pathlib import Path
+
+home = Path.home()
+wrapper = str(home / ".local/bin/executor-token")
+clients = {
+    "Codex": (".codex/config.toml", "mcp_servers"),
+    "Claude Code": (".claude.json", "mcpServers"),
+    "Antigravity": (".gemini/config/mcp_config.json", "mcpServers"),
+    "Pi": (".pi/agent/mcp.json", "mcpServers"),
+    "OpenCode": (".config/opencode/opencode.jsonc", "mcp.servers"),
+    "fx": (".fx/mcp.json", "mcpServers"),
+    "Copilot": (".copilot/mcp-config.json", "mcpServers"),
+    "Zed": (".config/zed/settings.json", "context_servers"),
+    "DeepSeek": (".dsh/profiles/desktop/cordis.patch.yml", "config"),
+}
+
+
+def check_file(name, rel, section):
+    text = (home / rel).read_text()
+    if name == "DeepSeek":
+        return (
+            "serverName: executor" in text
+            and "command: " + wrapper in text
+            and "args: [mcp]" in text
+        )
+    if name == "Codex":
+        value = tomllib.loads(text)
+    else:
+        value = json.loads(
+            "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("//"))
+        )
+    for key in section.split("."):
+        value = value[key]
+    config = value["executor"]
+    cmd = config["command"]
+    argv = ([cmd] if isinstance(cmd, str) else cmd) + config.get("args", [])
+    return (
+        argv == [wrapper, "mcp"]
+        and not config.get("disabled", False)
+        and config.get("enabled", True)
+        and (name != "Codex" or config.get("required") is True)
+    )
+
+
+def probe():
+    # A GUI client can have a very short PATH. Do not depend on shell startup.
+    env = {
+        "HOME": str(home),
+        "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+        "USER": home.name,
+        "LANG": "en_US.UTF-8",
+    }
+    proc = subprocess.Popen(
+        [wrapper, "mcp"],
+        cwd=home,
+        env=env,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        bufsize=0,
+    )
+    selector = selectors.DefaultSelector()
+    selector.register(proc.stdout, selectors.EVENT_READ)
+    pending = bytearray()
+
+    def request(method, params, number=None):
+        payload = {"jsonrpc": "2.0", "method": method, "params": params}
+        if number is not None:
+            payload["id"] = number
+        proc.stdin.write(json.dumps(payload).encode() + b"\n")
+        if number is None:
+            return None
+        end = time.monotonic() + 29
+        while time.monotonic() < end:
+            if b"\n" not in pending:
+                if not selector.select(max(0, end - time.monotonic())):
+                    break
+                chunk = os.read(proc.stdout.fileno(), 65536)
+                if not chunk:
+                    raise RuntimeError("stdio closed at " + method)
+                pending.extend(chunk)
+                if len(pending) > 8 * 1024 * 1024:
+                    raise RuntimeError("oversized response")
+                continue
+            line, _, rest = pending.partition(b"\n")
+            pending[:] = rest
+            if not line.strip():
+                continue
+            response = json.loads(line)
+            if response.get("id") != number:
+                continue
+            if "error" in response:
+                raise RuntimeError("RPC error at " + method)
+            return response["result"]
+        raise RuntimeError("timeout at " + method)
+
+    try:
+        request(
+            "initialize",
+            {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "desktop-check", "version": "1"},
+            },
+            1,
+        )
+        request("notifications/initialized", {})
+        names = {t["name"] for t in request("tools/list", {}, 2)["tools"]}
+        if not {"search", "execute"}.issubset(names):
+            raise RuntimeError("search or execute missing")
+        result = request(
+            "tools/call",
+            {
+                "name": "search",
+                "arguments": {"query": "github get authenticated user", "limit": 1},
+            },
+            3,
+        )
+        if result.get("isError"):
+            raise RuntimeError("read-only search failed")
+        print(
+            "Executor MCP passed initialize, tools/list and search. No provider action taken."
+        )
+    finally:
+        selector.close()
+        proc.stdin.close()
+        try:
+            proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+
+def main():
+    ok = True
+    for name, (rel, section) in clients.items():
+        try:
+            good = check_file(name, rel, section)
+        except (KeyError, TypeError, ValueError, OSError):
+            good = False
+        print(name, "configured" if good else "check " + rel, flush=True)
+        ok = ok and good
+    try:
+        probe()
+    except RuntimeError as exc:
+        print("Executor diagnostic:", exc)
+        return 1
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        print("Executor diagnostic:", type(exc).__name__)
+        return 1
+    return 0 if ok else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

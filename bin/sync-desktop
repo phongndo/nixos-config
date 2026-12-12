@@ -1,0 +1,579 @@
+#!/usr/bin/env python3
+"""Copy selected preferences from y to a over authenticated SSH."""
+
+import hashlib
+import json
+import os
+import plistlib
+import pwd
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+from pathlib import Path
+
+HOME = Path.home()
+SUPPORT = HOME / "Library/Application Support"
+ALFRED = SUPPORT / "Alfred"
+PREFS = ALFRED / "Alfred.alfredpreferences/preferences"
+HEX = SUPPORT / "hex"
+BACKUPS = SUPPORT / "Desktop sync/Backups" / time.strftime("%Y%m%d-%H%M%S")
+SSG = HOME / ".local/bin/ssg"
+MODELS = ("silero-vad-v6.2-F32.gguf", "cohere-transcribe-2.0-Q8_0.gguf")
+SSH = [
+    "ssh",
+    "-oBatchMode=yes",
+    "-oStrictHostKeyChecking=yes",
+    "-oUpdateHostKeys=no",
+    "-oConnectTimeout=10",
+    "-oForwardAgent=no",
+    "-oClearAllForwardings=yes",
+    "-oServerAliveInterval=20",
+    "-oServerAliveCountMax=5",
+    "dp@a",
+]
+# Never transfer the full preferences domain of any application.
+HEX_KEYS = [
+    "avoid_bluetooth_microphone",
+    "cancel_hotkey",
+    "chinese_script",
+    "cjk_spacing",
+    "clean_up_what_i_say",
+    "dictation_hotkey",
+    "double_tap_lock",
+    "double_tap_only",
+    "edit_hotkey",
+    "enable_on_launch",
+    "history_retention",
+    "indicator_position",
+    "learn_from_corrections",
+    "model_switch_hotkey",
+    "paste_last_hotkey",
+    "paste_with_shift",
+    "pause_browser_media",
+    "raw_dictation_hotkey",
+    "recording_audio_behavior",
+    "recording_duck_volume",
+    "release_microphone_while_idle",
+    "second_dictation_hotkey",
+    "share_dictation_shortcut",
+    "shortcut_mode",
+    "show_dock_icon",
+    "sound_effect_volume",
+    "sound_effects",
+    "sound_theme",
+    "terminal_paste_hotkey",
+    "transcription_device",
+    "typed_text_hotkey",
+    "typing_wpm",
+    "ui_language",
+    "vocabulary_boost",
+]
+REX_KEYS = [
+    "lightThemeID",
+    "darkThemeID",
+    "terminalCursorStyleForced",
+    "activityGrouping",
+    "sidebarWidth",
+    "terminalCopyOnSelect",
+    "notificationPosition",
+    "floatingTaskbarCorner",
+    "showsIdleProgramsInActivity",
+    "terminalAllowsLigatures",
+    "appIcon",
+    "animationStyle",
+    "terminalSelectionRoundedCorners",
+    "sidebarShowsOnlyOnlineHosts",
+    "sidebarTextPointSize",
+    "shellIconTheme",
+    "programActivitySoundVolume",
+    "playsProgramActivitySounds",
+    "toolbarBehavior",
+    "prefersSampledPaneRim",
+    "terminalUsesDisplayP3",
+    "terminalCursorBlinkIntervalMilliseconds",
+    "tabIconTintMode",
+    "terminalSmoothScrolling",
+    "sidebarPosition",
+    "undoCloseSeconds",
+    "inactivePaneFadeMode",
+    "terminalFontPointSize",
+    "paneDensity",
+    "paneHeaderVisibility",
+    "usesStandardInactiveWindowPaneStyles",
+    "terminalUseThemePalette",
+    "focusFollowsMouse",
+    "tabIconCount",
+    "sidebarSwipe",
+    "sidebarCollapsed",
+    "interfaceStyle",
+    "showsPaneHeaders",
+]
+DOMAINS = {
+    "com.superlogical.rex": ["Workspace." + k for k in REX_KEYS],
+    "pl.maketheweb.cleanshotx": [
+        "captureWithoutDesktopIcons",
+        "popupSize",
+        "popupOnLeftEdge",
+        "LAVAtakeArea",
+        "LAVAtakeAllInOne",
+        "LAVAtakeFullscreen",
+    ],
+    "net.sourceforge.skim-app.skim": [
+        "SKShowStatusBar",
+        "SKAutoReloadFileUpdate",
+        "SKAutoCheckFileUpdate",
+    ],
+    "pro.betterdisplay.BetterDisplay": [
+        "menuLevel" + k
+        for k in [
+            "DDCInput",
+            "Brightness",
+            "BlueLight",
+            "ManageDisplay",
+            "Move",
+            "ManageVirtualScreen",
+            "Resolution",
+            "ColorProfile",
+            "Stream",
+            "Toggles",
+            "Mirror",
+            "Settings",
+            "ShowConsole",
+        ]
+    ],
+}
+ALFRED_KEYS = {
+    "prefs.plist": ["internationalgoogle", "location"],
+    "features/defaultresults/prefs.plist": [
+        "fallbacks",
+        "showContacts",
+        "showPreferences",
+    ],
+    "features/filesearch/find/prefs.plist": ["keyword"],
+    "features/filesearch/open/prefs.plist": ["keyword"],
+    "features/terminal/prefs.plist": ["application"],
+    "workflows/tasks/prefs.plist": ["autoUpdate", "showInPalette"],
+    "local/appearance/prefs.plist": ["darkthemeuid", "lightthemeuid"],
+    "local/hotkey/prefs.plist": ["default"],
+    "local/keyboard/prefs.plist": ["locale"],
+}
+
+
+def run(*args, **kwargs):
+    return subprocess.run(args, check=True, **kwargs)
+
+
+def output(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+
+def check_host(host):
+    if (
+        pwd.getpwuid(os.getuid()).pw_name != "dp"
+        or HOME != Path("/Users/dp")
+        or sys.platform != "darwin"
+        or output("/usr/sbin/scutil", "--get", "LocalHostName") != host
+        or (
+            host == "a"
+            and (
+                not os.environ.get("SSH_CONNECTION")
+                or output("stat", "-f", "%Su", "/dev/console") != "dp"
+            )
+        )
+    ):
+        raise RuntimeError(
+            "Expected dp on " + host + " with the mini desktop signed in"
+        )
+
+
+def pick(values, keys):
+    return {k: values[k] for k in keys if k in values}
+
+
+def json_data(p):
+    return json.loads(p.read_bytes()) if p.exists() else {}
+
+
+def local_alfred():
+    meta = json_data(ALFRED / "prefs.json")
+    if meta.get("current") and Path(meta["current"]) != PREFS.parent:
+        raise RuntimeError("Alfred uses a custom preferences folder. Left it alone.")
+    key = meta.get("localhash", "")
+    if not re.fullmatch(r"[a-fA-F0-9]{32,64}", key):
+        raise RuntimeError("Finish launching Alfred once, then rerun desktop sync.")
+    return PREFS / "local" / key
+
+
+def filter_hex(src):
+    settings = pick(src, HEX_KEYS)
+    for name, keys in {
+        "transcription": ["language", "model"],
+        "updates": ["channel"],
+        "screenshots": [
+            "export_size",
+            "frame_rate",
+            "max_resolution",
+            "quality",
+            "scale_to_1x",
+        ],
+    }.items():
+        if name in src:
+            settings[name] = pick(src[name], keys)
+    return settings
+
+
+def alfred_keys(name):
+    if re.fullmatch(r"features/websearch/[a-z0-9_-]+/prefs\.plist", name):
+        return ["disabled", "enabled"]
+    return ALFRED_KEYS[name]
+
+
+def collect():
+    src = json_data(HEX / "settings.json")
+    if not src.get("transcription"):
+        raise RuntimeError("No Hex model preference found")
+    files = {}
+    local = local_alfred()
+    paths = list(ALFRED_KEYS) + [
+        str(p.relative_to(PREFS))
+        for p in (PREFS / "features/websearch").glob("*/prefs.plist")
+    ]
+    for name in paths:
+        p = (local / name[6:]) if name.startswith("local/") else (PREFS / name)
+        if p.is_file():
+            values = pick(plistlib.loads(p.read_bytes()), alfred_keys(name))
+            if values:
+                files[name] = values
+    domains = {}
+    for domain, keys in DOMAINS.items():
+        p = HOME / "Library/Preferences" / (domain + ".plist")
+        if p.is_file():
+            domains[domain] = pick(plistlib.loads(p.read_bytes()), keys)
+    return {"hex": filter_hex(src), "alfred": files, "domains": domains}
+
+
+def store(path, data):
+    if path.is_symlink() or path.parent.resolve() != path.parent:
+        raise ValueError("Non-local settings path: " + str(path))
+    if path.exists():
+        if path.read_bytes() == data:
+            return
+        old = BACKUPS / path.relative_to(HOME)
+        old.parent.mkdir(parents=True, exist_ok=True)
+        if not old.exists():
+            shutil.copy2(path, old)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        f.write(data)
+    os.replace(f.name, path)
+    if path.read_bytes() != data:
+        raise RuntimeError("Could not verify " + str(path))
+
+
+def apply_hex(settings):
+    path = HEX / "settings.json"
+    current = json_data(path)
+    for k, v in filter_hex(settings).items():
+        if isinstance(v, dict) and k in ("transcription", "screenshots", "updates"):
+            current.setdefault(k, {}).update(v)
+        else:
+            current[k] = v
+    store(path, (json.dumps(current, indent=2, ensure_ascii=False) + "\n").encode())
+    print(
+        "Hex preferences verified:",
+        current["transcription"]["model"],
+        current["shortcut_mode"],
+    )
+
+
+def apply_alfred(files):
+    if not (ALFRED / "prefs.json").exists():
+        run("/usr/bin/open", "-g", "-a", "Alfred 6")
+        for _ in range(20):
+            if (ALFRED / "prefs.json").exists():
+                break
+            time.sleep(0.5)
+    local = local_alfred()
+    for name, values in files.items():
+        safe = pick(values, alfred_keys(name))
+        p = (local / name[6:]) if name.startswith("local/") else (PREFS / name)
+        current = plistlib.loads(p.read_bytes()) if p.exists() else {}
+        current.update(safe)
+        store(p, plistlib.dumps(current))
+    print("Alfred preferences verified:", len(files), "preference files")
+    if files.get("local/hotkey/prefs.plist", {}).get("default", {}).get("key") == 49:
+        hotkey = files["local/hotkey/prefs.plist"]["default"]
+        if hotkey.get("mod") == 1048576:
+            domain = "com.apple.symbolichotkeys"
+            shortcut = defaults(domain).get("AppleSymbolicHotKeys", {}).get("64")
+            if shortcut is None or (
+                shortcut.get("enabled")
+                and shortcut.get("value", {}).get("parameters") == [32, 49, 1048576]
+            ):
+                store(
+                    BACKUPS / "Spotlight.plist",
+                    plistlib.dumps({"old64": shortcut or {}}),
+                )
+                run(
+                    "/usr/bin/defaults",
+                    "write",
+                    domain,
+                    "AppleSymbolicHotKeys",
+                    "-dict-add",
+                    "64",
+                    "<dict><key>enabled</key><false/><key>value</key><dict><key>type</key><string>standard</string><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array></dict></dict>",
+                )
+                if defaults(domain)["AppleSymbolicHotKeys"]["64"]["enabled"]:
+                    raise RuntimeError("Could not free Command-Space for Alfred")
+                print(
+                    "Reserved Command-Space for Alfred on a. Takes effect at next login."
+                )
+
+
+def defaults(domain):
+    r = subprocess.run(
+        ["/usr/bin/defaults", "export", domain, "-"], capture_output=True, check=False
+    )
+    return plistlib.loads(r.stdout) if r.returncode == 0 else {}
+
+
+def apply_preferences(domains):
+    failed = []
+    for domain, keys in DOMAINS.items():
+        new = pick(domains.get(domain, {}), keys)
+        if not new:
+            continue
+        current = defaults(domain)
+        changes = {k: v for k, v in new.items() if current.get(k) != v}
+        saved = pick(current, changes)
+        if changes:
+            store(
+                BACKUPS / (domain + ".plist"),
+                plistlib.dumps(
+                    {"previous": saved, "newKeys": sorted(set(changes) - set(saved))}
+                ),
+            )
+        for key, value in changes.items():
+            if type(value) not in (str, int, float, bool, bytes):
+                raise ValueError("Unexpected value type for " + key)
+            kind = {
+                str: "-string",
+                int: "-int",
+                float: "-float",
+                bool: "-bool",
+                bytes: "-data",
+            }[type(value)]
+            run(
+                "/usr/bin/defaults",
+                "write",
+                domain,
+                key,
+                kind,
+                value.hex() if isinstance(value, bytes) else str(value),
+            )
+        after = defaults(domain)
+        if any(
+            after.get(k) != v
+            and not (
+                isinstance(v, float)
+                and isinstance(after.get(k), float)
+                and abs(after[k] - v) < 0.0001
+            )
+            for k, v in new.items()
+        ):
+            failed.append(domain)
+            continue
+        print(domain, len(new), "settings verified")
+    if failed:
+        raise RuntimeError("Check saved preferences for " + ", ".join(failed))
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def setup_ssg():
+    # Signed universal distribution pinned by phongndo/ssg's release metadata.
+    version = "ssg-v0.1.0-macos-universal"
+    sha = "45fe0d71b070cd96fa1a0ff97393eb1e104a3be57f1a0f5a6234767ac3858981"
+    requirement = 'identifier "dev.ssg" and certificate leaf = H"417D96B162782F11E55822C34A48F2DB1D18F07F"'
+    folder = HOME / ".local/share/ssg"
+    SSG.parent.mkdir(parents=True, exist_ok=True)
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    if os.path.lexists(SSG) or os.path.lexists(folder):
+        raise RuntimeError("Existing SSG install needs review")
+    with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+        archive = Path(tmp) / "ssg.tar.gz"
+        run(
+            "/usr/bin/curl",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "--retry",
+            "2",
+            "--max-time",
+            "90",
+            "-fsSL",
+            "https://github.com/phongndo/ssg/releases/download/v0.1.0/"
+            + version
+            + ".tar.gz",
+            "-o",
+            archive,
+        )
+        if digest(archive) != sha:
+            raise RuntimeError("SSG checksum mismatch")
+        with tarfile.open(archive) as f:
+            f.extractall(tmp, filter="data")
+        for path in Path(tmp).rglob("*"):
+            if path.is_dir():
+                path.chmod(0o755)
+        prefix = Path(tmp) / version
+        run(
+            "/usr/bin/codesign",
+            "--verify",
+            "--strict",
+            "-R=" + requirement,
+            prefix / "libexec/ssg.app",
+        )
+        if output(prefix / "bin/ssg", "--version") != "ssg 0.1.0":
+            raise RuntimeError("SSG version mismatch")
+        run(prefix / "bin/ssg", "check", HOME / "nix-config/config/ssg/init.lua")
+        prefix.rename(folder)
+        SSG.symlink_to(folder / "bin/ssg")
+
+
+def apply_ssg():
+    config = HOME / "nix-config/config/ssg/init.lua"
+    dest = HOME / ".config/ssg/init.lua"
+    if not SSG.exists():
+        setup_ssg()
+    if not config.is_file() or not SSG.is_file():
+        raise RuntimeError("Missing ssg or config")
+    run(SSG, "check", config)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.resolve() != config.resolve():
+        if dest.is_symlink() or (
+            dest.exists() and dest.read_bytes() != config.read_bytes()
+        ):
+            raise RuntimeError("Mini has a separate SSG config. Left it unchanged.")
+        if not dest.exists():
+            dest.symlink_to(config)
+    if subprocess.run([SSG, "ping"], capture_output=True, check=False).returncode == 0:
+        run(SSG, "reload")
+    else:
+        run(SSG, "service", "start")
+    run(SSG, "doctor")
+
+
+def receive_model(name, sha):
+    if name not in MODELS or not re.fullmatch("[0-9a-f]{64}", sha):
+        raise ValueError("Unknown model")
+    p = HEX / "models" / name
+    if p.is_symlink() or p.parent.resolve() != p.parent:
+        raise ValueError("Non-local model path")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if p.exists():
+        if digest(p) != sha:
+            raise RuntimeError("Existing Hex model differs. Use Hex to update it.")
+        return
+    with tempfile.NamedTemporaryFile(dir=p.parent) as f:
+        shutil.copyfileobj(sys.stdin.buffer, f, 1024 * 1024)
+        f.flush()
+        if digest(Path(f.name)) != sha:
+            raise RuntimeError("Model verification failed")
+        os.link(f.name, p)
+    print(name, "verified")
+
+
+def remote(*args, **kw):
+    cmd = 'export PATH=/etc/profiles/per-user/dp/bin:/run/current-system/sw/bin:/opt/homebrew/bin:$PATH; exec "$HOME/.local/share/mise/installs/python/3.15/bin/python3" -I "$HOME/nix-config/bin/sync-desktop" '
+    return run(*SSH, cmd + shlex.join(args), **kw)
+
+
+def main():
+    os.umask(0o077)
+    if len(sys.argv) == 1:
+        check_host("y")
+        data = collect()
+        pre = json.loads(remote("inspect", stdout=subprocess.PIPE).stdout)
+        if pre["settings"] != digest(Path(__file__)) or pre["bindings"] != digest(
+            HOME / "nix-config/config/ssg/init.lua"
+        ):
+            raise RuntimeError("Sync both checkouts first")
+        status = 0
+        try:
+            remote("preferences", input=plistlib.dumps(data, fmt=plistlib.FMT_BINARY))
+        except subprocess.CalledProcessError:
+            status = 1
+        if data["hex"]["transcription"]["model"] == "cohere_transcribe_2":
+            for name in MODELS:
+                p = HEX / "models" / name
+                meta = json_data(p.with_name(name + ".verified.json"))
+                if (
+                    not p.is_file()
+                    or meta.get("bytes") != p.stat().st_size
+                    or meta.get("sha256") != digest(p)
+                ):
+                    print("Download in Hex:", name)
+                    status = 1
+                    continue
+                if pre[name] != meta["sha256"]:
+                    print("Transferring", name, flush=True)
+                    with p.open("rb") as f:
+                        remote("model", name, meta["sha256"], stdin=f)
+                else:
+                    print(name, "already verified")
+        return status
+    check_host("a")
+    mode = sys.argv[1]
+    if mode == "inspect":
+        files = {
+            "settings": Path(__file__),
+            "bindings": HOME / "nix-config/config/ssg/init.lua",
+            "ssg": SSG,
+        }
+        files.update({name: HEX / "models" / name for name in MODELS})
+        print(
+            json.dumps(
+                {k: digest(p) if p.is_file() else None for k, p in files.items()}
+            )
+        )
+    elif mode == "preferences":
+        data = plistlib.loads(sys.stdin.buffer.read())
+        status = 0
+        for name, fn in [
+            ("Hex", lambda: apply_hex(data["hex"])),
+            ("Alfred", lambda: apply_alfred(data["alfred"])),
+            ("App settings", lambda: apply_preferences(data["domains"])),
+            ("SSG", apply_ssg),
+        ]:
+            try:
+                fn()
+            except (
+                KeyError,
+                ValueError,
+                OSError,
+                RuntimeError,
+                subprocess.SubprocessError,
+            ) as error:
+                print(name, "needs attention:", error, file=sys.stderr)
+                status = 1
+        print(
+            "Preferences on a are saved under your own account. Relaunch affected apps or log back in when ready."
+        )
+        return status
+    elif mode == "model":
+        receive_model(*sys.argv[2:])
+    else:
+        raise ValueError("Unknown mode")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

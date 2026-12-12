@@ -14,4 +14,13 @@ if [[ -z "${EXECUTOR_ACCESS_TOKEN:-}" && -r "$token" ]]; then
   EXECUTOR_ACCESS_TOKEN="$(<"$token")"
   export EXECUTOR_ACCESS_TOKEN
 fi
+# GUI and SSH clients may start without a login shell or a Node PATH.
+if [[ "${1:-}" == mcp ]]; then
+  cd "$HOME"
+  PATH="/etc/profiles/per-user/$(id -un)/bin:$HOME/.local/share/mise/shims:/run/current-system/sw/bin:${PATH:-/usr/bin:/bin}"
+  export PATH
+  if [[ $# == 1 && -n "${EXECUTOR_ACCESS_TOKEN:-}" ]]; then
+    set -- mcp --host https://api.executor.sh
+  fi
+fi
 exec "$HOME/.local/share/mise/shims/executor" "$@"

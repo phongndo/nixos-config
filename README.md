@@ -10,7 +10,7 @@ nix-darwin for the Macs **y** and **a** and NixOS for **z**, with Home Manager f
 
 ## Remote Mac mini
 
-Start with `ssh dp@a.local` on the LAN. The mini stays awake with its display off. macOS manages Remote Login, Screen Sharing and FileVault. Keep the MacBook's custom Karabiner, window manager and Rex bindings on the controller.
+Start with `ssh dp@a.local` on the LAN. The mini stays awake with its display off. macOS manages Remote Login, Screen Sharing and FileVault. Keep Karabiner and Rex bindings on the controller. Both Macs use the same SSG layout and shortcuts once desktop sync has run.
 
 The mini follows the MacBook’s Homebrew list, with extra desktop apps and no automatic cleanup. Nix installs Sioyek on the mini because Homebrew disabled new installations. Launch it from Nix Apps or run `sioyek`. It shares appearance, key repeat, tap to click and Dock auto-hide. The remaining settings in `machines/darwin/mini.nix` capture the MacBook’s Dock pins, empty folder section, icon sizes, glass tint, Spaces, clock, Finder, window tiling, widgets, gestures and pointer preferences. These preferences are a snapshot. Some take effect at the next login. Wallpaper stays local.
 
@@ -23,3 +23,12 @@ The mini follows the MacBook’s Homebrew list, with extra desktop apps and no a
 Select Helium in System Settings → Desktop & Dock → Default web browser. Home Manager provides six external extension manifests for Helium on the mini. Review the extension prompts after opening Helium. The browser may require installing them from the Chrome Web Store. Configure LeechBlock and any userscripts separately.
 
 After a reboot, unlock FileVault locally if prompted. SSH and Screen Sharing depend on macOS having started.
+
+
+## Desktop sync
+
+From y, run `bin/sync-desktop` with both checkouts current, dp signed in on a, and Tailscale connected. It checks the SSH host key, compares the helper and SSG config on both hosts, and applies a snapshot of selected Alfred, Hex, Rex, CleanShot, Skim and BetterDisplay preferences. It installs the pinned signed SSG release on a if missing, links the existing Lua config and starts the login service. It can transfer the active Cohere model over SSH after checking its digest. A first transfer is about 2.4 GB.
+
+Backups of changed settings stay on a under `~/Library/Application Support/Desktop sync/Backups`. Keep account access, app licenses, clipboard contents, microphones, recordings, hardware profiles, browser data and TCC permissions local. Approve the apps you want to use in System Settings. Relaunch affected apps or sign in again for changes to take effect.
+
+Run `bin/check-executor` on a Mac to check each harness entry and test one real MCP connection using the shared launcher. Provision Executor on each host using the launcher's instructions. For remote sessions, add `ssh://dp@a` and `ssh://dp@z` to the desktop Remote Hosts list and test `rex -S a ls` and `rex -S z ls`. CLI host labels and the desktop list can differ.
