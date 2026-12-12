@@ -16,24 +16,6 @@ let
     fi
   '';
 
-  # hz follows mise rather than Nix. Cache its integration and regenerate it
-  # only after mise changes the install directory, instead of running hz on
-  # every startup. The integration calls `hz` through PATH, so the cache
-  # survives pruning old versions.
-  hzDir = "$HOME/.local/share/mise/installs/github-phongndo-hz";
-  hzInit = shell: write: ''
-    _hz_dir="${hzDir}"
-    _hz_cache="''${XDG_CACHE_HOME:-$HOME/.cache}/hz/init.${shell}"
-    if [[ -x "$_hz_dir/latest/bin/hz" ]]; then
-      if [[ ! -s "$_hz_cache" || "$_hz_dir" -nt "$_hz_cache" ]]; then
-        [[ -d "''${_hz_cache%/*}" ]] || mkdir -p "''${_hz_cache%/*}"
-        ${write} && mv -f "$_hz_cache.$$" "$_hz_cache" || rm -f "$_hz_cache.$$"
-      fi
-      [[ -s "$_hz_cache" ]] && source "$_hz_cache"
-    fi
-    unset _hz_dir _hz_cache _hz_init
-  '';
-
   # Generate static integrations at build time instead of on every startup.
   mkShellInit =
     name: command:
@@ -148,8 +130,7 @@ in
             export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always {}'"
             fzf_default_completion=expand-or-complete
 
-            # Completion setup is invisible until it is needed. The first call
-            # also registers zoxide's and hz's completions, defined below.
+            # Register zoxide's completion when the loader initializes compinit.
             _load_shell_completions() {
               (( ''${_shell_completions_loaded:-0} )) && return 0
 
@@ -178,7 +159,6 @@ in
                 zcompile "$dump"
               fi
               (( $+functions[__zoxide_z_complete] )) && compdef __zoxide_z_complete z
-              (( $+functions[_hz_complete] )) && compdef _hz_complete hz _hz
               # Keep Ctrl-R on native history search and leave directory
               # navigation to zoxide.
               local FZF_CTRL_R_COMMAND="" FZF_ALT_C_COMMAND=""
@@ -203,9 +183,6 @@ in
           fi
 
           source ${direnvZshHook}
-
-          # hz's completion initialization belongs to the lazy loader above.
-          ${hzInit "zsh" ''_hz_init="$("$_hz_dir/latest/bin/hz" shell zsh)" && print -r -- "''${_hz_init/autoload -Uz compinit && compinit/:}" >| "$_hz_cache.$$"''}
         '')
         (lib.mkOrder 2000 rexShellInit)
       ];
@@ -269,8 +246,6 @@ in
             source ${starshipBashInit}
           fi
           source ${direnvBashHook}
-
-          ${hzInit "bash" ''"$_hz_dir/latest/bin/hz" shell bash >| "$_hz_cache.$$"''}
         '')
         (lib.mkOrder 2000 rexShellInit)
       ];
