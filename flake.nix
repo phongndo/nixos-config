@@ -81,6 +81,17 @@
         ];
       };
 
+      darwinConfigurations.a = nix-darwin.lib.darwinSystem {
+        system = "aarch64-darwin";
+        inherit specialArgs;
+        modules = [
+          ./machines/darwin/mini.nix
+          ./users/dp/shell.nix
+          home-manager.darwinModules.home-manager
+          (shared ./home/mini.nix)
+        ];
+      };
+
       nixosConfigurations.z = lib.nixosSystem {
         system = "x86_64-linux";
         inherit specialArgs;

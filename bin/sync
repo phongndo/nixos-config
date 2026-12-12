@@ -8,19 +8,18 @@ repo=$(
   pwd
 )
 
-case "$(uname -s):$(hostname -s)" in
-  Darwin:y)
-    host=y
-    build=darwinConfigurations.y.system
+host=$(hostname -s)
+case "$(uname -s):$host" in
+  Darwin:a|Darwin:y)
+    build=darwinConfigurations.$host.system
     rebuild=darwin-rebuild
     ;;
   Linux:z)
-    host=z
     build=nixosConfigurations.z.config.system.build.toplevel
     rebuild=nixos-rebuild
     ;;
   *)
-    echo "sync: run this on macOS y or NixOS z" >&2
+    echo "sync: run this on macOS a/y or NixOS z" >&2
     exit 1
     ;;
 esac

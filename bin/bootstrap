@@ -18,13 +18,43 @@ if [ "$(id -un)" != dp ]; then
   exit 1
 fi
 
-for command in nix brew; do
-  if ! command -v "$command" >/dev/null 2>&1; then
-    echo "bootstrap: install $command first" >&2
+local_host=$(scutil --get LocalHostName 2>/dev/null || true)
+host=${1:-$local_host}
+case "$host" in
+  a|y) ;;
+  *)
+    echo "usage: bin/bootstrap a|y" >&2
+    exit 1
+    ;;
+esac
+case "$local_host" in
+  a|y)
+    if [ "$host" != "$local_host" ]; then
+      echo "bootstrap: refusing to switch $local_host to $host" >&2
+      exit 1
+    fi
+    ;;
+esac
+
+if [ "$host" = a ]; then
+  if [ "$local_host" != a ] || [ "$(uname -m)" != arm64 ]; then
+    echo "bootstrap: expected the Apple silicon mini at a.local" >&2
     exit 1
   fi
-done
+  # Remote shells may not have sourced the installers' login scripts yet.
+  PATH="/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:$PATH"
+  export PATH
+fi
+
+if ! command -v nix >/dev/null 2>&1; then
+  echo "bootstrap: install Determinate Nix first" >&2
+  exit 1
+fi
+if ! command -v brew >/dev/null 2>&1; then
+  echo "bootstrap: install Homebrew for $host first" >&2
+  exit 1
+fi
 
 cd "$repo"
-system_path=$(nix build --no-link --print-out-paths .#darwinConfigurations.y.system)
-sudo "$system_path/sw/bin/darwin-rebuild" switch --flake "$repo#y"
+system_path=$(nix build --no-link --no-write-lock-file --print-out-paths ".#darwinConfigurations.$host.system")
+sudo "$system_path/sw/bin/darwin-rebuild" switch --no-write-lock-file --flake "$repo#$host"
