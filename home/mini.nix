@@ -6,6 +6,22 @@
 }:
 
 let
+  # Let Helium offer these Web Store extensions with its normal approval UI.
+  # No browser history, extension storage or sign-in state is synced.
+  extensions = [
+    "aeblfdkhhhdcdjpifhhbdiojplfjncoa" # 1Password
+    "blaaajhemilngeeffpbfkdjjoefldkok" # LeechBlock NG
+    "cdglnehniifkbagbbombnjghhcihifij" # Kagi Search
+    "dhdgffkkebhmkfjojejmpbldmpobfkfo" # Tampermonkey
+    "fcoeoabgfenejglbffodgkkbkcdhcgfn" # Claude
+    "hehggadaopoacecdllhhajmbjkdcmajg" # ChatGPT
+  ];
+  extensionFile = id: {
+    name = "Library/Application Support/net.imput.helium/External Extensions/${id}.json";
+    value.text = builtins.toJSON {
+      external_update_url = "https://clients2.google.com/service/update2/crx";
+    };
+  };
   desktop = import ./darwin.nix { inherit config hosts pkgs; };
 in
 {
@@ -13,6 +29,7 @@ in
   programs.browserpass = desktop.programs.browserpass;
   home = {
     inherit (desktop.home) packages;
+    file = builtins.listToAttrs (map extensionFile extensions);
     shellAliases.hm = "sudo darwin-rebuild switch --flake \"$HOME/nix-config#a\"";
   };
 

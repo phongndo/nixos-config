@@ -20,4 +20,6 @@ The mini follows the MacBook’s Homebrew list, with extra desktop apps and no a
 4. After signing in to the App Store, use `mas install 937984704 1444383602 497799835` for Amphetamine, Goodnotes and Xcode. Use `brew install --cask league-of-legends` and finish the Riot installer in Screen Sharing.
 5. Install MATLAB R2026a and IB Gateway 10.46 separately from their vendors. The MacBook's CKAN is unsigned and super.engineering failed code signature verification. Use verified releases for these. Claude Code creates its own URL handler. No app logins, license files, private keys or browser profiles are transferred.
 
+Select Helium in System Settings → Desktop & Dock → Default web browser. Home Manager provides six external extension manifests for Helium on the mini. Review the extension prompts after opening Helium. The browser may require installing them from the Chrome Web Store. Configure LeechBlock and any userscripts separately.
+
 After a reboot, unlock FileVault locally if prompted. SSH and Screen Sharing depend on macOS having started.
