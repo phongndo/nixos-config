@@ -94,14 +94,3 @@ web-telemetry.jsonl
 .fx/skills/1password-environments
 .local/bin/fx-1password-mcp
 {{ end }}
-
-# Retired agent state must not be re-imported into the source tree. DeepSeek
-# Harness's macOS app keeps its profile here; only the Executor entry in its
-# patch list is managed.
-.dsh/**
-{{ if eq .chezmoi.os "darwin" }}
-!.dsh
-!.dsh/profiles
-!.dsh/profiles/desktop
-!.dsh/profiles/desktop/cordis.patch.yml
-{{ end }}

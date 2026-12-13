@@ -57,7 +57,6 @@
       "antigravity"
       "chatgpt"
       "claude"
-      "deepseek-harness"
       "opencode-desktop"
 
       # Development

@@ -21,18 +21,11 @@ clients = {
     "fx": (".fx/mcp.json", "mcpServers"),
     "Copilot": (".copilot/mcp-config.json", "mcpServers"),
     "Zed": (".config/zed/settings.json", "context_servers"),
-    "DeepSeek": (".dsh/profiles/desktop/cordis.patch.yml", "config"),
 }
 
 
 def check_file(name, rel, section):
     text = (home / rel).read_text()
-    if name == "DeepSeek":
-        return (
-            "serverName: executor" in text
-            and "command: " + wrapper in text
-            and "args: [mcp]" in text
-        )
     if name == "Codex":
         value = tomllib.loads(text)
     else:
