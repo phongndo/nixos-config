@@ -18,6 +18,33 @@ trust_level = "trusted"
 [projects."{{ .chezmoi.homeDir }}"]
 trust_level = "trusted"
 
+# Every host enables the same plugins, plus 1Password on macOS, where its
+# desktop app runs the server; run_after_sync-agent-plugins installs any that
+# are missing.
+[plugins."figma@claude-plugins-official"]
+enabled = true
+
+{{ if eq .chezmoi.os "darwin" -}}
+[plugins."1password@1password-plugins"]
+enabled = true
+
+# Codex's document plugins, which only macOS has, stay off.
+[plugins."documents@openai-primary-runtime"]
+enabled = false
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = false
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = false
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = false
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = false
+
+{{ end -}}
 [features]
 hooks = true
 memories = false

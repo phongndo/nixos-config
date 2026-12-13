@@ -3,3 +3,6 @@
 .local/bin/rex-agent-context
 .config/rex-mcp
 .local/state/rex-mcp
+
+# agy's Rex hook wrapper; Rex sets up hooks only for the agents it supports.
+.local/bin/agy-rex-session-start

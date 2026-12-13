@@ -1,7 +1,10 @@
 {{- /* chezmoi:modify-template */ -}}
+{{- /* Rex adds its start hook only to the agents `rex skill setup` supports, and
+      agy is not one of them. Drop the hook nix-config used to add for it;
+      agy still gets Rex's skill from ~/.agents/skills. */ -}}
 {{- $current := .chezmoi.stdin | default "{}" | fromJson -}}
-{{- $handler := dict "type" "command" "command" `"$HOME/.local/bin/agy-rex-session-start"` "timeout" 5 -}}
-{{- $merged := mustMergeOverwrite (deepCopy $current) (dict "rex" (dict "SessionStart" (list $handler))) -}}
+{{- $merged := deepCopy $current -}}
+{{- $_ := unset $merged "rex" -}}
 {{- if eq ($current | toJson) ($merged | toJson) -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}
