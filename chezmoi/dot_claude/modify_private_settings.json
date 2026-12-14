@@ -8,9 +8,9 @@
 {{- $_ := set $merged "theme" "custom:github-dark-high-contrast" -}}
 {{- $_ := set $merged "autoMemoryEnabled" false -}}
 {{- $_ := set $merged "attribution" (dict "commit" "" "pr" "") -}}
-{{- /* Run the Bash tool with Nix bash on both hosts. */ -}}
+{{- /* Use the same Nix zsh as Pi and OpenCode for project switches. */ -}}
 {{- $env := get $merged "env" | default dict -}}
-{{- $_ := set $env "CLAUDE_CODE_SHELL" (printf "/etc/profiles/per-user/%s/bin/bash" .chezmoi.username) -}}
+{{- $_ := set $env "CLAUDE_CODE_SHELL" (printf "/etc/profiles/per-user/%s/bin/zsh" .chezmoi.username) -}}
 {{- $_ := set $merged "env" $env -}}
 {{- /* Use the managed code-mode bridge in Claude Code, while leaving the
       account-level Executor connector available to Claude chat. */ -}}
@@ -34,23 +34,25 @@
 {{- end -}}
 {{- $_ := set $permissions "deny" $deny -}}
 {{- $_ := set $merged "permissions" $permissions -}}
-{{- /* Give the Bash tool the project's direnv/nix-direnv environment, as Pi's
-      shellCommandPrefix does. */ -}}
-{{- $direnv := `test -z "$CLAUDE_ENV_FILE" || direnv export bash >> "$CLAUDE_ENV_FILE" 2>/dev/null; true` -}}
+{{- /* Reapply direnv after Claude restores its shell snapshot. */ -}}
 {{- $hooks := get $merged "hooks" | default dict -}}
-{{- $start := get $hooks "SessionStart" | default list -}}
-{{- $hasDirenv := false -}}
-{{- range $start -}}
-{{-   range (get . "hooks" | default list) -}}
-{{-     if eq (get . "command" | toString) $direnv -}}
-{{-       $hasDirenv = true -}}
+{{- $direnv := `test -z "$CLAUDE_ENV_FILE" || direnv export zsh >> "$CLAUDE_ENV_FILE"` -}}
+{{- range $event := list "SessionStart" "CwdChanged" -}}
+{{-   $groups := get $hooks $event | default list -}}
+{{-   $found := false -}}
+{{-   range $groups -}}
+{{-     range (get . "hooks" | default list) -}}
+{{-       $cmd := get . "command" | toString -}}
+{{-       if or (eq $cmd $direnv) (eq $cmd `test -z "$CLAUDE_ENV_FILE" || direnv export bash >> "$CLAUDE_ENV_FILE" 2>/dev/null; true`) -}}
+{{-         $_ := set . "command" $direnv -}}
+{{-         $found = true -}}
+{{-       end -}}
 {{-     end -}}
 {{-   end -}}
+{{-   if not $found -}}
+{{-     $_ := set $hooks $event (prepend $groups (dict "hooks" (list (dict "type" "command" "command" $direnv "timeout" 300)))) -}}
+{{-   end -}}
 {{- end -}}
-{{- if not $hasDirenv -}}
-{{-   $start = prepend $start (dict "hooks" (list (dict "type" "command" "command" $direnv "timeout" 300))) -}}
-{{- end -}}
-{{- $_ := set $hooks "SessionStart" $start -}}
 {{- $_ := set $merged "hooks" $hooks -}}
 {{- /* Every host enables the same plugins, plus 1Password on macOS, where its
       desktop app runs the server; run_after_sync-agent-plugins installs any

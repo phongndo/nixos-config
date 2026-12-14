@@ -1,5 +1,5 @@
 {{- /* Shared defaults for new settings; existing per-machine preferences win.
-     Only packages, shellPath, and theme are enforced by modify_settings.json. */ -}}
+     Only packages, shellPath and theme are enforced by modify_settings.json. */ -}}
 {
 {{- /* +find/+grep: pi-fff overrides both in projects; in $HOME, where fff
        indexing is off, the built-ins keep search working. */}}
@@ -38,8 +38,5 @@
     "mermaid": "final"
   },
   "fullscreenExitOutput": "transcript",
-  "shellPath": "/etc/profiles/per-user/{{ .chezmoi.username }}/bin/bash",
-{{- /* Load the project's direnv/nix-direnv environment for every bash call
-       (~0.05-0.1 s cached), so commands rarely need `nix develop -c`. */}}
-  "shellCommandPrefix": "eval \"$(direnv export bash 2>/dev/null)\""
+  "shellPath": "/etc/profiles/per-user/{{ .chezmoi.username }}/bin/zsh"
 }

@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -72,16 +73,38 @@ let
   zoxideBashInit = mkShellInit "zoxide-bash-init" "${lib.getExe pkgs.zoxide} init bash";
   zoxideZshInit = mkShellInit "zoxide-zsh-init" "${lib.getExe pkgs.zoxide} init zsh";
   direnvExe = lib.getExe config.programs.direnv.package;
-  direnvZshHook = mkShellInit "direnv-zsh-hook" "${direnvExe} hook zsh";
-  direnvBashHook = pkgs.runCommand "direnv-bash-hook" { } ''
-    ${direnvExe} hook bash > "$out"
-    # Check PROMPT_COMMAND's array attribute with a builtin instead of a subshell.
-    substituteInPlace "$out" \
-      --replace-fail '"$(declare -p PROMPT_COMMAND 2>&1)" == "declare -a"*' '"''${PROMPT_COMMAND@a}" == *a*'
+  direnvInstant =
+    lib.getExe
+      inputs.direnv-instant.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  direnvZshHook = mkShellInit "direnv-instant-zsh" "${direnvInstant} hook zsh";
+  direnvBashHook = mkShellInit "direnv-instant-bash" "${direnvInstant} hook bash";
+
+  # A command can finish before a background load. Run direnv synchronously
+  # at the end of shell setup and on cd, including Rex command terminals.
+  commandEnv = ''
+    # direnv exec also sets DIRENV_IN_ENVRC, but supplies the completed watches.
+    if [[ -n ''${ZSH_EXECUTION_STRING-} && -z ''${NIX_BUILD_TOP-} &&
+          ( -z ''${DIRENV_IN_ENVRC-} || -n ''${DIRENV_WATCHES-} ) ]]; then
+      _project_direnv() {
+        # Stop at a nested worktree even if only its parent has an .envrc.
+        local root=$PWD
+        while [[ -n $root && ! -f $root/.envrc && ! -e $root/.git ]]; do
+          root=''${root%/*}
+        done
+        if [[ -n $root && -f $root/.envrc ]]; then
+          eval "$(${direnvExe} export zsh)"
+        elif [[ -n ''${DIRENV_DIR-} ]]; then
+          eval "$(unset chpwd_functions; builtin cd / && ${direnvExe} export zsh)"
+        fi
+      }
+      chpwd_functions+=(_project_direnv)
+      _project_direnv
+    fi
   '';
 in
 {
   home = {
+    file.".local/bin/direnv-instant".source = direnvInstant;
     # Set once per login session for every shell and its children. A Nix
     # development shell inherits these and puts its own PATH first.
     sessionPath = [
@@ -94,12 +117,22 @@ in
       VISUAL = "nvim";
     };
 
-    shellAliases = {
-      ls = "${lib.getExe pkgs.eza} --group-directories-first";
+    # An agent launched immediately after cd should wait for its environment.
+    shellAliases =
+      lib.genAttrs [
+        "codex"
+        "claude"
+        "pi"
+        "opencode"
+        "fx"
+        "agy"
+      ] (name: "direnv exec . ${name}")
+      // {
+        ls = "${lib.getExe pkgs.eza} --group-directories-first";
 
-      # Git operations in this repository.
-      dot = "git -C \"$HOME/nix-config\"";
-    };
+        # Git operations in this repository.
+        dot = "git -C \"$HOME/nix-config\"";
+      };
   };
 
   programs = {
@@ -107,6 +140,13 @@ in
       enable = true;
       enableCompletion = true;
       history.path = "$HOME/.zsh_history";
+      # Login shells set PATH in .zprofile, after .zshenv.
+      envExtra = ''
+        if [[ ! -o login ]]; then
+          ${commandEnv}
+        fi
+      '';
+      loginExtra = commandEnv;
 
       # Keep the completion package, but defer compinit and FZF's completion
       # parser until the first Tab or Ctrl-T press below.
@@ -182,7 +222,9 @@ in
             bindkey -r '^[c'
           fi
 
-          source ${direnvZshHook}
+          if [[ -z ''${ZSH_EXECUTION_STRING-} ]]; then
+            source ${direnvZshHook}
+          fi
         '')
         (lib.mkOrder 2000 rexShellInit)
       ];
@@ -245,18 +287,20 @@ in
           if [[ $TERM != "dumb" ]]; then
             source ${starshipBashInit}
           fi
-          source ${direnvBashHook}
+          if [[ -z ''${BASH_EXECUTION_STRING-} ]]; then
+            source ${direnvBashHook}
+          else
+            eval "$(${direnvExe} export bash)"
+          fi
         '')
         (lib.mkOrder 2000 rexShellInit)
       ];
     };
 
-    # Load a project's flake dev shell on cd, cached by nix-direnv, so agents
-    # started in a project inherit it instead of running `nix develop -c`.
+    # direnv-instant owns the prompt hooks. nix-direnv owns the flake cache.
     direnv = {
       enable = true;
       nix-direnv.enable = true;
-      # Both shells source build-time-generated hooks above.
       enableBashIntegration = false;
       enableZshIntegration = false;
       config.global.hide_env_diff = true;
@@ -265,6 +309,10 @@ in
         direnv_layout_dir() {
           echo "''${XDG_CACHE_HOME:-$HOME/.cache}/direnv/layouts/''${PWD//\//%}"
         }
+        # The default flake watches miss imported development shell modules.
+        if [[ -f flake.nix && -d nix ]]; then
+          watch_dir nix
+        fi
       '';
     };
 

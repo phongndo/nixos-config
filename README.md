@@ -12,6 +12,28 @@ nix-darwin for the Macs **y** and **a** and NixOS for **z**, with Home Manager f
 
 Edit [the shared prompt](chezmoi/dot_agents/AGENTS.md.tmpl) for Codex, Claude Code, OpenCode, Gemini, Pi, fx and GitHub Copilot. Every one of them also reads the shared skills in `~/.agents/skills`. Claude Code and Codex enable the same plugins on every host: Figma, plus 1Password on the Macs, where its desktop app runs the server. `run_after_sync-agent-plugins` installs any that are missing. Rex adds its start hook only to the agents `rex skill setup` supports: Claude Code and Codex. Each machine renders its own short hostname, OS and architecture into `~/.agents/AGENTS.md` when Home Manager runs chezmoi. After a hostname or prompt change, run `chezmoi apply ~/.agents/AGENTS.md` on the affected machine to refresh just that file, then start a new agent session.
 
+### Project shells
+
+Review each checkout's `.envrc` and approve it with `direnv allow`. A typical
+flake needs only `use flake`. Start the agent in that checkout and run tools
+directly. Keep named shells such as `nix develop .#browser -c …` for their
+extra dependencies.
+
+[direnv-instant](https://github.com/Mic92/direnv-instant) loads interactive
+zsh and Bash prompts in the background. In Rex, a slow load opens a temporary
+pane. The agent aliases use `direnv exec .` once at launch so an agent can
+start immediately after `cd` and still get the correct tools.
+
+For a separate Rex pane, `rex run -s "$session_id" --cwd "$PWD" -- codex`
+works without a prefix. Command shells use zsh's synchronous direnv export
+at startup and on directory changes. Claude Code, Pi and OpenCode use this
+same zsh. With a harness that skips shell startup, run commands from the
+target checkout or use `direnv exec .` for a batch. Check a project binary
+with `command -v` and its version after switching worktrees.
+
+nix-direnv caches flakes. Files under `nix/` are watched with the flake and
+lockfile. Add `watch_file` before `use flake` for other imported inputs.
+
 ## Remote Mac mini
 
 Start with `ssh dp@a.local` on the LAN. The mini stays awake with its display off. macOS manages Remote Login, Screen Sharing and FileVault. Keep Karabiner and Rex bindings on the controller. Both Macs use the same SSG layout and shortcuts once desktop sync has run.

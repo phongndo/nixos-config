@@ -62,6 +62,10 @@ web-telemetry.jsonl
 # `yin install` writes and updates its own skill in the shared skill folder.
 .agents/skills/yin
 
+# Codex owns these directories even when the shared skill set is exact.
+.agents/skills/synced
+.agents/skills/.trash
+
 # Rex installs and updates its own skill in the shared skill folder
 # (run_after_sync-rex-agents).
 .agents/skills/rex

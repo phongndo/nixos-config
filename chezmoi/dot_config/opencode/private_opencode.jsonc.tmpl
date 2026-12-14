@@ -2,7 +2,8 @@
 // this file takes precedence for the keys below.
 {
   "$schema": "https://opencode.ai/config.json",
-  "shell": "/etc/profiles/per-user/{{ .chezmoi.username }}/bin/bash",
+  // The zsh hook in home/shell.nix loads direnv on startup and directory changes.
+  "shell": "/etc/profiles/per-user/{{ .chezmoi.username }}/bin/zsh",
 {{- if eq .chezmoi.os "darwin" }}
   // Claude Code and Codex get these skills and the 1Password server from
   // plugins; OpenCode has none. The server runs in 1Password's desktop app.

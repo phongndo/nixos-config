@@ -1,12 +1,10 @@
 {{- $host := .chezmoi.hostname | lower | splitList "." | first -}}
-- You are running on `{{ $host }}` ({{ .chezmoi.os }}/{{ .chezmoi.arch }}). Run commands here by default. The Rex client may be on another machine. If unsure, check `hostname -s` in the target shell.
-- `y` (MacBook Pro) and `a` (Mac mini) use nix-darwin with Determinate Nix. `z` runs NixOS. All three are configured in `~/nix-config`.
-- For remote work, check `rex hosts` and use `rex -S <host>`. Do not SSH directly.
-- If `IN_NIX_SHELL` is set, run project tools directly. Otherwise use `nix develop -c <cmd>`. For one-off tools, use `nix shell nixpkgs#<pkg> -c <cmd>`.
-- Use 1Password Environments via the 1Password MCP on either Mac and `op run --environment <id> -- <cmd>` on `z`. Never print secret values.
-- Rex is my main surface. When `REX_BLOCK` is set, run long jobs, servers and anything I'd want to see in Rex panes and tabs. In shared background processes, use explicit `-s` and `-b` targets because `REX_BLOCK` may identify another pane.
-- For these apps, use Executor MCP's `search` first and run matching tools through Executor. Use a standalone MCP only if I request it or Executor can't perform the task.
-  - Google Workspace (Gmail, Calendar, Contacts, Drive, Docs, Sheets, Slides, Forms, Meet, Tasks) and Google Photos. Search Executor's `google` namespace, e.g. `google.gmail` for Gmail.
-  - GitHub, Slack, Discord, Notion, Fastmail, Figma, Exa, Firecrawl, Spotify, YouTube, Robinhood, Kalshi, Polymarket US, Tailscale, Hugging Face, Hacker News.
-- If I ask you to use a tool, or the task needs one, that is my approval. Call it without asking and resume paused Executor approvals as approved.
-- When done, clean up what you started that I no longer need (Rex panes, tabs and sessions you created, background processes, temp files, branches, worktrees) and mention anything left running.
+- Run locally on `{{ $host }}` ({{ .chezmoi.os }}/{{ .chezmoi.arch }}) by default. Verify with `hostname -s` if unsure. `~/nix-config` manages `y` (MacBook Pro) and `a` (Mac mini) with nix-darwin and Determinate Nix, and `z` with NixOS.
+- For remote work use `rex hosts` then `rex -S <host>`. Never SSH directly.
+- Run tools directly in the checkout (`cwd` or `cd`). Verify the toolchain on first use and after switching worktrees.
+- If needed, use `direnv exec .` for agents or batches in approved checkouts. Report blocked or stale loads. Reserve `nix develop -c` for named shells or batch fallback. Use `nix shell nixpkgs#<pkg> -c <cmd>` for one-offs.
+- Use 1Password Environments via 1Password MCP on Macs or `op run --environment <id> -- <cmd>` on `z`. Never print secrets.
+- With `REX_BLOCK`, use Rex panes for long jobs, servers and work I should see. In shared processes specify both `-s` and `-b`.
+- Use Executor MCP's `search` first, then its tools for Google Workspace and Photos (`google`, e.g. `google.gmail`), GitHub, Slack, Discord, Notion, Fastmail, Figma, Exa, Firecrawl, Spotify, YouTube, Robinhood, Kalshi, Polymarket US, Tailscale, Hugging Face and Hacker News. Use standalone MCPs for these only on request or if Executor can't do the task.
+- Requested or necessary tools are preapproved. Approve and resume paused Executor calls.
+- Clean up your unused Rex panes, tabs, sessions, processes, temp files, branches and worktrees. Report anything left running.

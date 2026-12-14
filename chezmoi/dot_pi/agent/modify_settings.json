@@ -5,6 +5,10 @@
 {{- $current := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $defaults := includeTemplate "pi-settings.json.tmpl" . | fromJson -}}
 {{- $merged := mustMergeOverwrite (deepCopy $defaults) $current (dict "packages" $defaults.packages "shellPath" $defaults.shellPath "theme" $defaults.theme) -}}
+{{- /* zsh now handles direnv. Only remove the two old managed prefixes. */ -}}
+{{- if has (get $merged "shellCommandPrefix") (list `. "$HOME/.config/direnv/command-hook.sh"` `eval "$(direnv export bash 2>/dev/null)"`) -}}
+{{-   $_ := unset $merged "shellCommandPrefix" -}}
+{{- end -}}
 {{- if eq ($current | toJson) ($merged | toJson) -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}
