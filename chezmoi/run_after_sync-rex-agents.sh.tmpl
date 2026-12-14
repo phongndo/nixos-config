@@ -20,8 +20,7 @@ for dir in "$HOME/.agents/skills/rex" "$HOME/.claude/skills/rex"; do
     rmdir "$dir" 2>/dev/null || true
   fi
 done
-# y names its Rex sessions after their work; z doesn't.
-"$rex_cli" skill setup \
-  --session-naming={{ if eq .chezmoi.os "darwin" }}true{{ else }}false{{ end }} \
+# Every host names its Rex sessions after their work.
+"$rex_cli" skill setup --session-naming=true \
   --agent claude --agent codex --agent opencode --agent pi ||
   printf '%s\n' "rex skill setup failed; run it again, or the next chezmoi apply will." >&2
