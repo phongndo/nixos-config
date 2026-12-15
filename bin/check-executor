@@ -41,7 +41,7 @@ def check_file(name, rel, section):
         argv == [wrapper, "mcp"]
         and not config.get("disabled", False)
         and config.get("enabled", True)
-        and (name != "Codex" or config.get("required") is True)
+        and (name != "Codex" or config.get("required") is False)
     )
 
 

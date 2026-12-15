@@ -22,3 +22,4 @@ config/gh/hosts.yml
 # 1Password's agent skill and MCP wrapper hold no credentials.
 !*1password-environments
 !executable_fx-1password-mcp
+!/chezmoi/private_dot_local/bin/symlink_1password-mcp.tmpl
