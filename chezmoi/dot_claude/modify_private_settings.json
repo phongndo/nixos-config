@@ -54,15 +54,6 @@
 {{-   end -}}
 {{- end -}}
 {{- $_ := set $merged "hooks" $hooks -}}
-{{- /* Every host enables the same plugins, plus 1Password on macOS, where its
-      desktop app runs the server; run_after_sync-agent-plugins installs any
-      that are missing. */ -}}
-{{- $plugins := get $merged "enabledPlugins" | default dict -}}
-{{- $_ := set $plugins "figma@claude-plugins-official" true -}}
-{{- if eq .chezmoi.os "darwin" -}}
-{{-   $_ := set $plugins "1password@1password" true -}}
-{{- end -}}
-{{- $_ := set $merged "enabledPlugins" $plugins -}}
 {{- $merged = includeTemplate "rex-start-hook.tmpl" (dict "config" $merged "agent" "claude") | fromJson -}}
 {{- if eq ($current | toJson) ($merged | toJson) -}}
 {{- .chezmoi.stdin -}}

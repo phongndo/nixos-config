@@ -1,6 +1,4 @@
-{{- /* Rex owns each agent's SessionStart hook (`rex skill setup`,
-      run_after_sync-rex-agents). Drop the hook rex-mcp's setup put in its
-      place, since rex-mcp is no longer installed, and leave Rex's alone. */ -}}
+{{- /* Keep locally installed Rex hooks and drop only the retired rex-mcp hook. */ -}}
 {{- $config := .config -}}
 {{- $hooks := get $config "hooks" | default dict -}}
 {{- $start := list -}}

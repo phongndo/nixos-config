@@ -10,7 +10,17 @@ nix-darwin for the Macs **y** and **a** and NixOS for **z**, with Home Manager f
 
 ## Agent instructions
 
-Edit [the shared prompt](chezmoi/dot_agents/AGENTS.md.tmpl) for Codex, Claude Code, OpenCode, Gemini, Pi, fx and GitHub Copilot. Every one of them also reads the shared skills in `~/.agents/skills`. Claude Code and Codex enable the same plugins on every host: Figma, plus 1Password on the Macs, where its desktop app runs the server. `run_after_sync-agent-plugins` installs any that are missing. Rex adds its start hook only to the agents `rex skill setup` supports: Claude Code and Codex. Each machine renders its own short hostname, OS and architecture into `~/.agents/AGENTS.md` when Home Manager runs chezmoi. After a hostname or prompt change, run `chezmoi apply ~/.agents/AGENTS.md` on the affected machine to refresh just that file, then start a new agent session.
+Codex, Claude Code, OpenCode, Antigravity (agy), Pi, fx and GitHub Copilot share
+[the prompt](chezmoi/dot_agents/AGENTS.md.tmpl) and
+[personal skills](chezmoi/dot_agents/exact_skills). Home Manager runs chezmoi
+to render the hostname, OS and architecture in `~/.agents/AGENTS.md`. After a
+prompt change, run `chezmoi apply ~/.agents/AGENTS.md` and start a new session.
+
+Each app manages its own plugins, downloaded skills and account sync settings.
+Chezmoi installs personal skills into `~/.agents/skills` and links only those
+skills into Claude Code. Tool installations such as Rex and Yin stay local.
+Run `rex skill setup --session-naming=true` on a new host to install Rex's
+skill and hooks.
 
 ### Project shells
 

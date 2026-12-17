@@ -1,32 +1,28 @@
 Shared agent skills and their upstreams
 
-Each link lists the upstream commits for that skill. Anything newer than the
-synced commit is an upstream change not yet merged here.
+Track upstream changes for the following skills.
 
 Skill            Synced   Upstream history
-codebase-design  59db609  https://github.com/mattpocock/skills/commits/main/skills/engineering/codebase-design
-diagnosing-bugs  59db609  https://github.com/mattpocock/skills/commits/main/skills/engineering/diagnosing-bugs
-grilling         59db609  https://github.com/mattpocock/skills/commits/main/skills/productivity/grilling
-research         59db609  https://github.com/mattpocock/skills/commits/main/skills/engineering/research
-teach            59db609  https://github.com/mattpocock/skills/commits/main/skills/productivity/teach
-wizard           59db609  https://github.com/mattpocock/skills/commits/main/skills/engineering/wizard
-socratic-tutor   7c6715c  https://github.com/janestreet/agent_skills/commits/master/socratic-tutor
+grilling         1fffdf0  https://github.com/mattpocock/skills/commits/main/skills/productivity/grilling
 show-me          4d69d20  https://github.com/humanlayer/skills/commits/main/plugins/show-me/skills/show-me
+
+Research and teach are maintained locally. The following revisions record
+their origins and are excluded from upstream updates. Research evaluates
+evidence across subjects. Teach combines two sources with first-principles
+practice and runs only when invoked by name.
+
+Source skill     Base     Upstream history
+research         7739eae  https://github.com/mattpocock/skills/commits/main/skills/engineering/research
+teach            59db609  https://github.com/mattpocock/skills/commits/main/skills/productivity/teach
+socratic-tutor   7c6715c  https://github.com/janestreet/agent_skills/commits/master/socratic-tutor
 
 hillclimb, trim, split-commits, api-polish and handoff are this
 repository's own workflows.
 
-Local changes to Matt Pocock's skills (https://github.com/mattpocock/skills):
-skills are named without harness-specific command syntax; grilling asks
-settled-prerequisite questions in batches through the interactive question
-tool; teach agrees on a workspace before creating learning files inside a
-software project; research uses available web tools without nested research
-agents; codebase-design and diagnosing-bugs cite current project documentation
-instead of a context summary; wizard's pause stops at EOF. resolving-merge-
-conflicts was dropped after upstream removed it in daa01d8.
-
-socratic-tutor comes from Jane Street (https://github.com/janestreet/agent_skills);
-the only local change is that it runs only when invoked by name.
+The local version of Matt Pocock's grilling skill uses the interactive
+question tool to batch questions whose prerequisites are settled.
+The resolving-merge-conflicts skill was dropped after upstream removed it
+in daa01d8.
 
 The only local change to show-me is that it opens HTML with `rex open`.
 

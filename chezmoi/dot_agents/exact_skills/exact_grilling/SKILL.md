@@ -21,6 +21,6 @@ Word each question so "yes" accepts your recommended answer.
 
 Each round the user's answers reshape the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another unsettled question belongs to a _later_ round.
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment, use the available tools or dispatch a sub-agent to find it; don't ask the user for anything you could look up yourself. A running exploration is an unsettled prerequisite, so only the questions downstream of it wait; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+Look up facts yourself with the available tools. If you delegate a lookup, start the subagent with a fresh context and give it the question and relevant constraints. Wait for the results before asking the next round. Use what you learned to narrow the choices and leave the decisions to the user.
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Use the same available question mechanism for final confirmation. Do not act until the user confirms you have reached a shared understanding.
+Finish only when every branch is settled and you have checked every fact the plan depends on. Flag anything you could not verify and agree on how to handle it. Ask for final confirmation through the same question mechanism and wait for the user to confirm before acting.

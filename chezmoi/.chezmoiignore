@@ -46,8 +46,8 @@ web-telemetry.jsonl
 .claude/telemetry/**
 .claude/todos/**
 
-# fx: only settings, the managed MCP entries, the shared instructions, and the
-# 1Password skill are chezmoi-managed. It reads ~/.agents/skills itself.
+# fx reads ~/.agents/skills itself. Its own skills stay local.
+.fx/skills/**
 .fx/*.lock
 .fx/*-auth.json
 .fx/api-key
@@ -59,16 +59,13 @@ web-telemetry.jsonl
 .fx/recordings/**
 .fx/traces/**
 
-# `yin install` writes and updates its own skill in the shared skill folder.
-.agents/skills/yin
-
-# Codex owns these directories even when the shared skill set is exact.
-.agents/skills/synced
-.agents/skills/.trash
-
-# Rex installs and updates its own skill in the shared skill folder
-# (run_after_sync-rex-agents).
-.agents/skills/rex
+# Only personal skills belong to chezmoi. Preserve everything else that
+# tools install here, even when applying the exact skills directory.
+.agents/skills/*
+!.agents/skills/NOTICE
+{{ range glob (joinPath .chezmoi.sourceDir "dot_agents/exact_skills/exact_*/SKILL.md") }}
+!.agents/skills/{{ dir . | base | trimPrefix "exact_" }}
+{{ end }}
 
 # Antigravity keeps conversations, credentials, logs and app state under .gemini.
 .gemini/**
@@ -89,12 +86,8 @@ web-telemetry.jsonl
 .local/bin/rex
 {{ end }}
 
-# Plugin skills serve the 1Password MCP server, which runs in 1Password's
-# desktop app; only macOS has the app. Likewise only macOS has the GitHub
-# Copilot app whose Executor entry is managed.
+# Only macOS has the GitHub Copilot app and 1Password desktop MCP server.
 {{ if ne .chezmoi.os "darwin" }}
-.agents/plugin-skills
 .copilot
-.fx/skills/1password-environments
 .local/bin/fx-1password-mcp
 {{ end }}

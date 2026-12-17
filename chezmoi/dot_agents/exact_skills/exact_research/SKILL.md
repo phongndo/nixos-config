@@ -1,18 +1,30 @@
 ---
 name: research
-description: Research a question using primary sources. Use when the user delegates an investigation or asks for a cited research report.
+description: Investigate a question, verify a claim, or compare options using evidence. Use when the user asks for research, fact-checking, a sourced comparison, or a cited report in any field.
 ---
 
-Investigate the question against **primary sources**. Discover sources with web search, then read the selected pages; search snippets are leads, not evidence. Use broader crawling only when the question requires it.
+# Research
 
-Follow claims to the source that owns them: official docs, source code, specifications, or first-party accounts. Distinguish documented facts, attributed claims, and your inference. Report gaps rather than filling them from an older report.
+Start with the question the user needs answered. Identify what would change the answer and check any premise it depends on. Use the context already available. Ask for clarification only when the ambiguity matters.
 
-If an available subagent can usefully handle the investigation, give it the question, scope, and output destination. It must read the sources itself and must not spawn further agents. Otherwise research in the current session.
+## Find evidence that fits the question
 
-## Deliver the findings
+A direct source may settle a narrow fact. Go deeper when the stakes are high, the evidence conflicts, or the conclusion depends on several assumptions.
 
-Answer the question with citations and material uncertainties. For a report, write one concise Markdown file containing the question, research date, supported findings, limitations, and primary-source links. Keep raw extracts, search logs, and intermediate notes out of the report.
+Choose sources by what they can establish. A specification tells you what software promises. Code or a reproducible test shows what a particular version does. A study reports what happened in one setting. A rigorous review can show whether the finding holds across settings.
 
-Use the user's requested destination. Otherwise put a report in an OS temporary directory and give its path. Retain it in the repository only when the user requests that or the findings support an identified ongoing project decision; follow the repository's documentation policy. An existing research directory alone is not a reason to add a file.
+Use search snippets only to find sources. Open and read the relevant material before citing it. Trace important claims back to the original evidence and check dates, definitions, methods, and scope. Several articles repeating one result count as one line of evidence.
 
-When revisiting a retained report, recheck the relevant sources and replace superseded conclusions in place. Promote accepted operational guidance into its owning documentation; keep the report as evidence only while its rationale remains useful. Completion is a supported answer to the scoped question, with unresolved points explicit—not an exhaustive source collection.
+## Test the conclusion
+
+Look for the strongest evidence against your leading explanation. Ask what else could produce the same observations. When sources disagree, check whether they measured the same thing under comparable conditions. Give more weight to stronger evidence and explain any conflict that affects the answer.
+
+For comparisons, judge each option against the same criteria. Check the decisive calculation or test the key claim directly when feasible. Stop when further investigation is unlikely to change the answer. If a gap remains, say what would resolve it.
+
+## Answer
+
+Lead with the best-supported answer. Show how the decisive evidence leads to it and what you had to assume to apply it to the user's situation. Distinguish observations, attributed claims, and your own inferences. Make clear where confidence ends.
+
+Cite sources beside the claims they support. Check that each source justifies the exact wording, especially comparisons and claims about cause and effect.
+
+Answer in chat by default. Create or update a file only when the user asks. For a written report, include the scope, research date, findings, sources, and material limitations. Recheck earlier findings before carrying them forward.
