@@ -139,6 +139,7 @@ in
           "/Applications/Helium.app"
           "/Applications/Rex.app"
           "/Applications/ChatGPT.app"
+          "/Applications/OpenCode.app"
           "/Applications/Slack.app"
           "/Applications/Discord.app"
           "/System/Applications/Messages.app"
