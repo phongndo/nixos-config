@@ -4,6 +4,8 @@
   "$schema": "https://opencode.ai/config.json",
   // The zsh hook in home/shell.nix loads direnv on startup and directory changes.
   "shell": "/etc/profiles/per-user/{{ .chezmoi.username }}/bin/zsh",
+  // Only the default agent, with no separate Plan agent to switch to.
+  "agents": { "plan": { "disabled": true } },
   "mcp": {
     "servers": {
       "executor": {
