@@ -6,15 +6,18 @@ Skill            Synced   Upstream history
 grilling         1fffdf0  https://github.com/mattpocock/skills/commits/main/skills/productivity/grilling
 show-me          4d69d20  https://github.com/humanlayer/skills/commits/main/plugins/show-me/skills/show-me
 
-Research and teach are maintained locally. The following revisions record
-their origins and are excluded from upstream updates. Research evaluates
+Research, teach and catch-up are maintained locally. The following revisions
+record their origins and are excluded from upstream updates. Research evaluates
 evidence across subjects. Teach combines two sources with first-principles
-practice and runs only when invoked by name.
+practice and runs only when invoked by name. Catch-up keeps the relevance check
+and short summary from Theo Browne's version, but is read-only and works
+without a PR.
 
 Source skill     Base     Upstream history
 research         7739eae  https://github.com/mattpocock/skills/commits/main/skills/engineering/research
 teach            59db609  https://github.com/mattpocock/skills/commits/main/skills/productivity/teach
 socratic-tutor   7c6715c  https://github.com/janestreet/agent_skills/commits/master/socratic-tutor
+catch-up         b4260d8  https://github.com/t3dotgg/tstack/commits/main/skills/catch-up
 
 hillclimb, trim, split-commits, api-polish and handoff are this
 repository's own workflows.
