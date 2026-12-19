@@ -16,11 +16,28 @@ Codex, Claude Code, OpenCode, Antigravity (agy), Pi, fx and GitHub Copilot share
 to render the hostname, OS and architecture in `~/.agents/AGENTS.md`. After a
 prompt change, run `chezmoi apply ~/.agents/AGENTS.md` and start a new session.
 
-Each app manages its own plugins, downloaded skills and account sync settings.
 Chezmoi installs personal skills into `~/.agents/skills` and links only those
 skills into Claude Code. Tool installations such as Rex and Yin stay local.
 Run `rex skill setup --session-naming=true` on a new host to install Rex's
 skill and hooks.
+
+### Skills in ChatGPT
+
+The private **Skills** plugin carries the same workflows to ChatGPT on the web.
+In a new chat, select `@Skills` and name the workflow. Workflows that use a
+checkout or shell still need access to those tools. On y, a and z, Chezmoi
+disables the matching `skills:…` entries in Codex. Each skill appears once
+under its local name, such as `$research`, and stays available offline.
+
+Edit the [personal skills](chezmoi/dot_agents/exact_skills), bump the version in
+[plugin.json](config/skills/plugin.json) and commit both. From one signed-in
+machine, run `bin/sync-skills` to update the existing personal plugin, then
+`bin/sync-skills --check` to compare the downloaded files with HEAD. The normal
+host sync applies the local files and never uploads to ChatGPT.
+
+For a first install, `bin/sync-skills --zip ~/Downloads/skills.zip` builds an archive for
+private upload in [ChatGPT Plugins](https://chatgpt.com/plugins). It includes
+only the manifest, NOTICE, skill instructions and invocation policies.
 
 ### Project shells
 

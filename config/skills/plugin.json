@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "skills",
+  "version": "1.0.1",
+  "description": "Personal skills for research, teaching, code review and handoffs.",
+  "repository": "https://github.com/phongndo/nixos-config",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Skills",
+        "shortDescription": "Research, learning and development workflows"
+      }
+    }
+  }
+}

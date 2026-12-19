@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Update the installed personal Skills plugin from the committed nix-config files."""
+
+import argparse
+import json
+import os
+import re
+import signal
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+
+repo = Path(__file__).resolve().parents[1]
+source = "chezmoi/dot_agents/exact_skills"
+market = "created-by-me-remote"
+
+
+def package():
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=repo)
+
+    # Read a single commit. Never export live agent directories or follow symlinks.
+    head = git("rev-parse", "HEAD").decode().strip()
+    files = {"plugin.json": git("show", f"{head}:config/skills/plugin.json")}
+    tree = f"{head}:{source}"
+    for line in git("ls-tree", "-r", tree).decode().splitlines():
+        metadata, path = line.split("\t", 1)
+        mode, _, blob = metadata.split()
+        if not mode.startswith("100"):
+            raise SystemExit(f"Expected a regular file at {path}")
+        if path == "NOTICE":
+            target = path
+        elif re.fullmatch(r"exact_[a-z0-9-]+/(SKILL\.md|agents/openai\.yaml)", path):
+            target = "skills/" + path.removeprefix("exact_")
+        else:
+            raise SystemExit(f"Review how to package {path} before syncing")
+        files[target] = git("cat-file", "blob", blob)
+    if "NOTICE" not in files or not any(p.endswith("/SKILL.md") for p in files):
+        raise SystemExit("Missing skills or NOTICE")
+    return files
+
+
+def version(value):
+    if not re.fullmatch(r"\d+\.\d+\.\d+", value or ""):
+        raise SystemExit(f"Expected a numeric major.minor.patch version, got {value!r}")
+    return tuple(map(int, value.split(".")))
+
+
+def sync(server, files, check):
+    # Use the signed-in Codex app server. Only update an existing personal plugin.
+    def call(method, **params):
+        message = {"id": 1, "method": method, "params": params}
+        print(json.dumps(message), file=server.stdin, flush=True)
+        for line in server.stdout:
+            reply = json.loads(line)
+            if reply.get("id") == 1:
+                if "error" in reply:
+                    raise SystemExit(f"{method} failed: {reply['error']['message']}")
+                return reply["result"]
+        raise SystemExit("Codex closed the connection")
+
+    call("initialize", clientInfo={"name": "sync_skills", "version": "1.0"})
+    print('{"method":"initialized"}', file=server.stdin, flush=True)
+    call("plugin/reconcile")
+    catalog = call("plugin/list", marketplaceKinds=[market], forceRefetch=True)
+    matches = [
+        p
+        for m in catalog["marketplaces"] if m["name"] == market
+        for p in m["plugins"] if p["name"] == "skills"
+    ]
+    if len(matches) != 1 or not matches[0]["installed"] or not matches[0]["remotePluginId"]:
+        raise SystemExit("Expected one installed Skills plugin under Created by me")
+    plugin = matches[0]
+    if not plugin["enabled"]:
+        raise SystemExit("Enable the Skills plugin in ChatGPT first")
+    old = plugin["version"]
+    if not old or plugin["localVersion"] != old:
+        raise SystemExit("Wait for Codex to download the current plugin and retry")
+
+    manifest = json.loads(files["plugin.json"])
+    new = manifest["version"]
+    if version(new) < version(old):
+        raise SystemExit(f"Refusing to replace Skills {old} with {new}")
+    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    cache = home / "plugins/cache" / market / "skills" / old
+    installed = json.loads((cache / "plugin.json").read_bytes())
+    if manifest["name"] != "skills" or installed.get("repository") != manifest["repository"]:
+        raise SystemExit("Unexpected Skills plugin identity")
+    if new == old:
+        current = {
+            p.relative_to(cache).as_posix(): p.read_bytes()
+            for p in cache.rglob("*") if p.is_file() and ".codex-plugin" not in p.parts
+        }
+        if current != files:
+            raise SystemExit("Content changed. Bump config/skills/plugin.json version and commit")
+        print(f"Skills {new} matches HEAD")
+        return
+    if check:
+        raise SystemExit(f"ChatGPT has Skills {old}, HEAD has {new}")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, data in files.items():
+            path = Path(tmp) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        result = call(
+            "plugin/share/save", pluginPath=tmp, remotePluginId=plugin["remotePluginId"]
+        )
+        if result["remotePluginId"] != plugin["remotePluginId"]:
+            raise SystemExit("Unexpected plugin ID returned by Codex")
+    print(f"Updated Skills from {old} to {new}")
+
+
+def timeout(signum, frame):
+    raise SystemExit("Codex timed out. Check the installed version before retrying")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="compare without uploading")
+    mode.add_argument("--zip", type=Path, help="create an offline ZIP instead of syncing")
+    args = parser.parse_args()
+    files = package()
+    if args.zip:
+        with zipfile.ZipFile(args.zip, "x") as archive:
+            for name, data in files.items():
+                archive.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED)
+    else:
+        with subprocess.Popen(
+            ["codex", "app-server"],
+            cwd=repo,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        ) as server:
+            try:
+                signal.signal(signal.SIGALRM, timeout)
+                signal.alarm(60)
+                sync(server, files, args.check)
+            finally:
+                signal.alarm(0)
+                server.terminate()

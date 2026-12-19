@@ -32,6 +32,20 @@
 {{- if $apps -}}
 {{-   $_ := set $merged "apps" $apps -}}
 {{- end -}}
+{{- /* ChatGPT syncs the personal Skills plugin to Codex. Keep the bare local
+      names here, even offline. Rebuild only the plugin's qualified rules. */ -}}
+{{- $skills := get $merged "skills" | default dict -}}
+{{- $rules := list -}}
+{{- range (get $skills "config" | default list) -}}
+{{-   if not (hasPrefix "skills:" (get . "name")) -}}
+{{-     $rules = append $rules . -}}
+{{-   end -}}
+{{- end -}}
+{{- range glob (joinPath .chezmoi.sourceDir "dot_agents/exact_skills/exact_*/SKILL.md") -}}
+{{-   $name := dir . | base | trimPrefix "exact_" -}}
+{{-   $rules = append $rules (dict "name" (printf "skills:%s" $name) "enabled" false) -}}
+{{- end -}}
+{{- $_ := set $merged "skills" (set $skills "config" $rules) -}}
 {{- if eq ($current | toJson) ($merged | toJson) -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}
