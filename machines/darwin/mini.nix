@@ -159,7 +159,6 @@ in
       "caldigit-docking-utility"
       "gitbutler"
       "github-copilot-app"
-      "herdr-app"
       "ladybird"
       "rex-app"
     ];
