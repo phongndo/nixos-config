@@ -1,6 +1,8 @@
 _:
 
 {
+  imports = [ ./btop.nix ];
+
   # Determinate manages the installed Nix daemon and store. nix-darwin owns
   # the surrounding macOS configuration without replacing that installation.
   nix.enable = false;

@@ -11,6 +11,8 @@ let
   laptop = import ../../users/dp/darwin.nix { inherit hosts lib; };
 in
 {
+  imports = [ ./btop.nix ];
+
   # Determinate Nix owns the daemon on a, as on y.
   nix.enable = false;
   users.users.dp.home = "/Users/dp";
