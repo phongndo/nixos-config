@@ -23,10 +23,12 @@ in
 
   services.rex = {
     enable = true;
-    # Use z's existing tailnet identity; Rex admits its owner.
-    # Manual: in Rex on y, add http://<z's address in hosts.nix>:7297 as remote
-    # host z. Use the IPv4 address; Rex's hostname/IPv6 path fails to load terminals.
-    extraListen = [ "tailnet://:7297" ];
+    # Rex clients use https://zz.tail5606b4.ts.net, like aa and yy on the Macs.
+    # Enroll once with Rex. The server keeps its identity outside the Nix store.
+    tailscale = {
+      enable = true;
+      hostname = "zz";
+    };
   };
 
   # Login shells get the limits from sessionVariables; systemd user services

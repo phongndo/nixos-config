@@ -147,7 +147,8 @@
     };
   };
 
-  # SSH/SFTP, Tailscale Serve HTTPS and Rex are private to the tailnet.
+  # SSH/SFTP and Tailscale Serve HTTPS are private to the tailnet.
+  # Rex runs its own Tailscale node and needs no host firewall port.
   # Tailscale accepts tailnet traffic before this firewall, so its access rules
   # decide who reaches them.
   # Manual: z is shared with another user; in the tailnet policy, grant
@@ -156,7 +157,6 @@
     allowedTCPPorts = [
       22
       443
-      7297
     ];
   };
 
