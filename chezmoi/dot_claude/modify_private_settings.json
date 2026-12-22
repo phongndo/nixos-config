@@ -34,16 +34,16 @@
 {{- end -}}
 {{- $_ := set $permissions "deny" $deny -}}
 {{- $_ := set $merged "permissions" $permissions -}}
-{{- /* Reapply direnv after Claude restores its shell snapshot. */ -}}
+{{- /* Reapply direnv after Claude restores its shell snapshot (overwrite, never append, to avoid E2BIG after repeated compactions). */ -}}
 {{- $hooks := get $merged "hooks" | default dict -}}
-{{- $direnv := `test -z "$CLAUDE_ENV_FILE" || direnv export zsh >> "$CLAUDE_ENV_FILE"` -}}
+{{- $direnv := `test -z "$CLAUDE_ENV_FILE" || { out=$(direnv export zsh) && [ -n "$out" ] && printf '%s\n' "$out" > "$CLAUDE_ENV_FILE"; true; }` -}}
 {{- range $event := list "SessionStart" "CwdChanged" -}}
 {{-   $groups := get $hooks $event | default list -}}
 {{-   $found := false -}}
 {{-   range $groups -}}
 {{-     range (get . "hooks" | default list) -}}
 {{-       $cmd := get . "command" | toString -}}
-{{-       if or (eq $cmd $direnv) (eq $cmd `test -z "$CLAUDE_ENV_FILE" || direnv export bash >> "$CLAUDE_ENV_FILE" 2>/dev/null; true`) -}}
+{{-       if or (eq $cmd $direnv) (eq $cmd `test -z "$CLAUDE_ENV_FILE" || direnv export zsh >> "$CLAUDE_ENV_FILE"`) (eq $cmd `test -z "$CLAUDE_ENV_FILE" || direnv export bash >> "$CLAUDE_ENV_FILE" 2>/dev/null; true`) -}}
 {{-         $_ := set . "command" $direnv -}}
 {{-         $found = true -}}
 {{-       end -}}
