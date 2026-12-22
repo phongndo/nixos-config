@@ -27,6 +27,18 @@ in
 {
   # Share browser tools without y's SSH identities, CPU limits or bindings.
   programs.browserpass = desktop.programs.browserpass;
+
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings.z = {
+      HostName = hosts.z.address;
+      User = "dp";
+      IdentityFile = "~/.ssh/id_ed25519_z";
+      IdentitiesOnly = true;
+    };
+  };
+
   home = {
     inherit (desktop.home) packages;
     file = builtins.listToAttrs (map extensionFile extensions);
