@@ -23,7 +23,15 @@ in
   # Keep the mini reachable when its monitor sleeps. macOS still manages
   # Remote Login, its existing host keys, Screen Sharing and FileVault.
   power.sleep.computer = "never";
-  services.openssh.hostKeys = [ ];
+
+  # Keys only: the Macs' SSH servers also listen outside the tailnet.
+  services.openssh = {
+    hostKeys = [ ];
+    extraConfig = ''
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+    '';
+  };
 
   system = {
     stateVersion = 6;

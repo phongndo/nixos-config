@@ -19,5 +19,12 @@ _:
     computerName = "y";
   };
 
-  services.openssh.enable = true;
+  # Keys only: the Macs' SSH servers also listen outside the tailnet.
+  services.openssh = {
+    enable = true;
+    extraConfig = ''
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+    '';
+  };
 }
