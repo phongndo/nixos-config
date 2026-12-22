@@ -1,6 +1,7 @@
 {
   config,
   hosts,
+  lib,
   pkgs,
   ...
 }:
@@ -45,6 +46,18 @@ in
     shellAliases.hm = "sudo darwin-rebuild switch --flake \"$HOME/nix-config#a\"";
   };
 
-  # Keep the MacBook's global shortcuts on the controlling client.
-  xdg.configFile."rex/init.lua".enable = false;
+  xdg.configFile = {
+    # Keep the MacBook's global shortcuts on the controlling client.
+    "rex/init.lua".enable = false;
+
+    # The shared btop settings with the mini's Wi-Fi port. macOS wraps the
+    # traffic counters btop sees at 4 GiB, so it can't pick the port itself.
+    "btop/btop.conf".source = lib.mkForce (
+      pkgs.writeText "btop.conf" (
+        builtins.replaceStrings [ ''net_iface = "en0"'' ] [ ''net_iface = "en1"'' ] (
+          builtins.readFile ../config/btop/btop.conf
+        )
+      )
+    );
+  };
 }
