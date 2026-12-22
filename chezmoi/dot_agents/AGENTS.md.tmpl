@@ -1,5 +1,5 @@
 {{- $host := .chezmoi.hostname | lower | splitList "." | first -}}
-- Run locally on `{{ $host }}` ({{ .chezmoi.os }}/{{ .chezmoi.arch }}) by default. Verify with `hostname -s` if unsure. `~/nix-config` manages `y` (MacBook Pro) and `a` (Mac mini) with nix-darwin and Determinate Nix, and `z` with NixOS.
+- Run locally on `{{ $host }}` ({{ .chezmoi.os }}/{{ .chezmoi.arch }}) by default. Verify with `hostname -s` if unsure. `~/nix-config` manages `y` (MacBook Pro) and `a` (Mac mini) with nix-darwin and Determinate Nix, and `z` with NixOS. Don't add docs there.
 - For remote work use `rex hosts` then `rex -S <host>`. Never SSH directly.
 - Run tools directly in the checkout (`cwd` or `cd`). Verify the toolchain on first use and after switching worktrees.
 - If needed, use `direnv exec .` for agents or batches in approved checkouts. Report blocked or stale loads. Reserve `nix develop -c` for named shells or batch fallback. Use `nix shell nixpkgs#<pkg> -c <cmd>` for one-offs.
