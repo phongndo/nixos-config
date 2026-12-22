@@ -85,16 +85,19 @@ let
     # direnv exec also sets DIRENV_IN_ENVRC, but supplies the completed watches.
     if [[ -n ''${ZSH_EXECUTION_STRING-} && -z ''${NIX_BUILD_TOP-} &&
           ( -z ''${DIRENV_IN_ENVRC-} || -n ''${DIRENV_WATCHES-} ) ]]; then
+      export PAGER=cat GIT_PAGER=cat JJ_PAGER=cat
       _project_direnv() {
-        # Stop at a nested worktree even if only its parent has an .envrc.
+        # Stop at a nested git worktree or jj workspace even if only its parent has an .envrc.
         local root=$PWD
-        while [[ -n $root && ! -f $root/.envrc && ! -e $root/.git ]]; do
+        while [[ -n $root && ! -f $root/.envrc && ! -e $root/.git && ! -d $root/.jj ]]; do
           root=''${root%/*}
         done
         if [[ -n $root && -f $root/.envrc ]]; then
-          eval "$(${direnvExe} export zsh)"
+          # Short-circuit in pure zsh when this exact project root is already loaded.
+          [[ ''${DIRENV_DIR-} == "-$root" ]] && return 0
+          eval "$(DIRENV_LOG_FORMAT= ${direnvExe} export zsh)"
         elif [[ -n ''${DIRENV_DIR-} ]]; then
-          eval "$(unset chpwd_functions; builtin cd / && ${direnvExe} export zsh)"
+          eval "$(unset chpwd_functions; builtin cd / && DIRENV_LOG_FORMAT= ${direnvExe} export zsh)"
         fi
       }
       chpwd_functions+=(_project_direnv)
@@ -290,7 +293,8 @@ in
           if [[ -z ''${BASH_EXECUTION_STRING-} ]]; then
             source ${direnvBashHook}
           else
-            eval "$(${direnvExe} export bash)"
+            export PAGER=cat GIT_PAGER=cat JJ_PAGER=cat
+            eval "$(DIRENV_LOG_FORMAT= ${direnvExe} export bash)"
           fi
         '')
         (lib.mkOrder 2000 rexShellInit)
@@ -303,7 +307,10 @@ in
       nix-direnv.enable = true;
       enableBashIntegration = false;
       enableZshIntegration = false;
-      config.global.hide_env_diff = true;
+      config = {
+        global.hide_env_diff = true;
+        whitelist.prefix = [ "${config.home.homeDirectory}/code" ];
+      };
       # Keep direnv's cache out of projects, so repositories need no ignore rule.
       stdlib = ''
         direnv_layout_dir() {
