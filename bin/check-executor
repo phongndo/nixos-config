@@ -20,7 +20,6 @@ clients = {
     "OpenCode": (".config/opencode/opencode.jsonc", "mcp.servers"),
     "fx": (".fx/mcp.json", "mcpServers"),
     "Copilot": (".copilot/mcp-config.json", "mcpServers"),
-    "Zed": (".config/zed/settings.json", "context_servers"),
 }
 
 
