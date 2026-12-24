@@ -2,7 +2,7 @@
 # These patterns are guardrails so a future `chezmoi add` of a live agent
 # directory cannot commit credentials or runtime state.
 #
-# Pi's extensions and themes live in ~/code/pi-extensions; shared skills live in
+# Pi's extensions and themes live in ~/code/pi-config; shared skills live in
 # dot_agents/exact_skills. Do not chezmoi add ~/.pi/agent/{extensions,skills,themes}.
 auth.json
 *.sqlite*
