@@ -1,8 +1,6 @@
 {{- /* Shared defaults for new settings; existing per-machine preferences win.
      Only packages, shellPath and theme are enforced by modify_settings.json. */ -}}
 {
-{{- /* +find/+grep: pi-fff overrides both in projects; in $HOME, where fff
-       indexing is off, the built-ins keep search working. */}}
   "defaultTools": ["+codemode", "+find", "+grep"],
   "collapseChangelog": true,
   "quietStartup": true,
@@ -11,7 +9,6 @@
   {{- /* github-dark-high-contrast lives in ~/code/pi-config/cli/themes. */}}
   "theme": "github-dark-high-contrast",
   "packages": [
-    "npm:@ff-labs/pi-fff",
     "{{ .chezmoi.homeDir }}/code/pi-config"
   ],
   "treeFilterMode": "default",
