@@ -5,6 +5,11 @@
 {{- $current := .chezmoi.stdin | default "{}" | fromJson -}}
 {{- $defaults := includeTemplate "pi-settings.json.tmpl" . | fromJson -}}
 {{- $merged := mustMergeOverwrite (deepCopy $defaults) $current (dict "packages" $defaults.packages "shellPath" $defaults.shellPath "theme" $defaults.theme) -}}
+{{- /* Do not leave an orphaned model selection after retiring the Claude CLI provider. */ -}}
+{{- if eq (get $merged "defaultProvider") "pi-claude-cli" -}}
+{{-   $_ := unset $merged "defaultProvider" -}}
+{{-   $_ := unset $merged "defaultModel" -}}
+{{- end -}}
 {{- /* Retire only the plugin directory previously added by nix-config. */ -}}
 {{- $legacy := joinPath .chezmoi.homeDir ".agents/plugin-skills" -}}
 {{- with get $merged "skills" -}}
